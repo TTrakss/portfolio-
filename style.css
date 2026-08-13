@@ -414,6 +414,10 @@ main {
   font-family: var(--font-mono);
 }
 
+.contact-list__text {
+  color: var(--accent);
+}
+
 .footer {
   text-align: center;
   padding: 2rem 1.5rem 3rem;
