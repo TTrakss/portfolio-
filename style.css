@@ -4,6 +4,7 @@
   --text: #e6ecf1;
   --text-muted: #8b98a9;
   --accent: #4dd6c4;
+  --accent-2: #7c5cff;
   --accent-soft: rgba(77, 214, 196, 0.12);
   --border: #1e2734;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
@@ -25,6 +26,68 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   line-height: 1.6;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Background decoration */
+.bg-decor {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-decor__blob {
+  position: absolute;
+  width: 42vw;
+  height: 42vw;
+  max-width: 560px;
+  max-height: 560px;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.22;
+  animation: drift 22s ease-in-out infinite alternate;
+}
+
+.bg-decor__blob--1 {
+  background: var(--accent);
+  top: -10%;
+  left: -10%;
+}
+
+.bg-decor__blob--2 {
+  background: var(--accent-2);
+  bottom: -15%;
+  right: -10%;
+  animation-duration: 26s;
+  animation-delay: -6s;
+}
+
+.bg-decor__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+}
+
+@keyframes drift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(6%, 8%) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-decor__blob {
+    animation: none;
+  }
 }
 
 a {
@@ -59,6 +122,7 @@ a:hover {
   color: var(--accent);
   font-weight: 700;
   text-decoration: none;
+  text-shadow: 0 0 16px var(--accent-soft);
 }
 
 .nav__links {
@@ -70,13 +134,30 @@ a:hover {
 }
 
 .nav__links a {
+  position: relative;
   color: var(--text);
   font-size: 0.95rem;
+  padding-bottom: 2px;
+}
+
+.nav__links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0;
+  height: 1px;
+  background: var(--accent);
+  transition: width 0.25s ease;
 }
 
 .nav__links a:hover {
   color: var(--accent);
   text-decoration: none;
+}
+
+.nav__links a:hover::after {
+  width: 100%;
 }
 
 main {
@@ -88,8 +169,14 @@ main {
 .hero {
   min-height: 80vh;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3rem;
+  flex-wrap: wrap;
+}
+
+.hero__content {
+  flex: 1 1 380px;
 }
 
 .hero__eyebrow {
@@ -98,13 +185,32 @@ main {
   margin: 0 0 1rem;
 }
 
+.cursor {
+  display: inline-block;
+  width: 0.55em;
+  background: var(--accent);
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
 .hero__title {
   font-size: clamp(2.2rem, 6vw, 3.5rem);
   margin: 0 0 1rem;
 }
 
 .accent {
-  color: var(--accent);
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .hero__subtitle {
@@ -120,6 +226,74 @@ main {
   flex-wrap: wrap;
 }
 
+.hero__image {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+}
+
+.avatar-ring {
+  position: relative;
+  width: clamp(180px, 24vw, 260px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 4px;
+  background: conic-gradient(from 0deg, var(--accent), var(--accent-2), var(--accent));
+  animation: spin 8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-ring {
+    animation: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--bg-alt);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 1rem;
+  /* counter-rotate so inner content stays upright while the ring spins */
+  animation: spin-reverse 8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-placeholder {
+    animation: none;
+  }
+}
+
+@keyframes spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.avatar-placeholder svg {
+  width: 30%;
+  height: 30%;
+}
+
+.avatar-placeholder span {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  max-width: 12ch;
+}
+
 .btn {
   display: inline-block;
   padding: 0.75rem 1.5rem;
@@ -127,6 +301,7 @@ main {
   font-family: var(--font-mono);
   font-size: 0.95rem;
   border: 1px solid var(--accent);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
 
 .btn--primary {
@@ -136,8 +311,10 @@ main {
 }
 
 .btn--primary:hover {
-  opacity: 0.85;
+  opacity: 0.9;
   text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px var(--accent-soft);
 }
 
 .btn--ghost {
@@ -148,11 +325,31 @@ main {
 .btn--ghost:hover {
   background: var(--accent-soft);
   text-decoration: none;
+  transform: translateY(-2px);
 }
 
 .section {
   padding: 6rem 0;
   border-top: 1px solid var(--border);
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 .section__title {
@@ -185,6 +382,13 @@ main {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 1.5rem;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
 }
 
 .project-card h3 {
@@ -215,4 +419,21 @@ main {
   padding: 2rem 1.5rem 3rem;
   color: var(--text-muted);
   font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .hero {
+    flex-direction: column-reverse;
+    text-align: center;
+    min-height: auto;
+    padding-top: 3rem;
+  }
+
+  .hero__subtitle {
+    max-width: none;
+  }
+
+  .hero__actions {
+    justify-content: center;
+  }
 }
