@@ -37,7 +37,7 @@
           Her samler jeg mine projekter og min rejse, mens jeg lærer.
         </p>
         <div class="hero__actions">
-          <a href="#projekter" class="btn btn--primary">Se mine projekter</a>
+          <button type="button" class="btn btn--primary" data-open-drawer>Se mine projekter</button>
           <a href="#kontakt" class="btn btn--ghost">Kontakt mig</a>
         </div>
       </div>
@@ -73,19 +73,9 @@
 
     <section id="projekter" class="section reveal">
       <h2 class="section__title"><span class="section__index">02.</span> Projekter</h2>
-      <div class="projects">
-        <article class="project-card project-card--placeholder">
-          <h3>Kommer snart</h3>
-          <p>Mit første skoleprojekt bliver tilføjet her, når jeg er klar til at vise det frem.</p>
-        </article>
-        <article class="project-card project-card--placeholder">
-          <h3>Kommer snart</h3>
-          <p>Endnu et projekt er på vej — hold øje med denne side.</p>
-        </article>
-        <article class="project-card project-card--placeholder">
-          <h3>Kommer snart</h3>
-          <p>Plads reserveret til fremtidige opgaver og sideprojekter.</p>
-        </article>
+      <div class="projects-cta">
+        <p>Mine skoleprojekter er samlet efter forløb og emne. Åbn oversigten for at kigge igennem.</p>
+        <button type="button" class="btn btn--primary" data-open-drawer>Åbn mine projekter</button>
       </div>
     </section>
 
@@ -105,6 +95,27 @@
   <footer class="footer">
     <p>&copy; <span id="year"></span> Micas Ficarra Dam — Bygget med HTML, CSS &amp; JavaScript.</p>
   </footer>
+
+  <div class="drawer" id="projectDrawer" aria-hidden="true">
+    <div class="drawer__overlay" data-close-drawer></div>
+    <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="Mine projekter">
+      <div class="drawer__header">
+        <div class="drawer__tabs" role="tablist">
+          <button type="button" class="drawer__tab" data-period="gf1" role="tab">GF1</button>
+          <button type="button" class="drawer__tab" data-period="gf2" role="tab">GF2</button>
+        </div>
+        <button type="button" class="drawer__close" data-close-drawer aria-label="Luk">&times;</button>
+      </div>
+      <div class="drawer__body">
+        <ul class="drawer__subjects" data-view="list"></ul>
+        <div class="drawer__detail" data-view="detail" hidden>
+          <button type="button" class="drawer__back" data-back>&larr; Tilbage til emner</button>
+          <h3 class="drawer__detail-title"></h3>
+          <div class="drawer__detail-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="script.js"></script>
 </body>
