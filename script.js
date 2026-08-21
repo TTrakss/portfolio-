@@ -140,6 +140,7 @@ if (drawer && subjectPage) {
     if (!lightbox || !lightboxImg) return;
     lightboxImg.src = src;
     lightboxImg.alt = alt || "";
+    lightboxImg.classList.remove("is-zoomed");
     lightbox.classList.add("is-open");
     lightbox.setAttribute("aria-hidden", "false");
   }
@@ -148,10 +149,15 @@ if (drawer && subjectPage) {
     if (!lightbox) return;
     lightbox.classList.remove("is-open");
     lightbox.setAttribute("aria-hidden", "true");
+    lightboxImg.classList.remove("is-zoomed");
   }
 
   if (lightbox) {
     lightbox.addEventListener("click", closeLightbox);
+    lightboxImg.addEventListener("click", (e) => {
+      e.stopPropagation();
+      lightboxImg.classList.toggle("is-zoomed");
+    });
     lightbox.querySelectorAll("[data-lightbox-close]").forEach((el) => {
       el.addEventListener("click", (e) => {
         e.stopPropagation();
