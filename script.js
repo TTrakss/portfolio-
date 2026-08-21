@@ -167,12 +167,15 @@ if (drawer && subjectPage) {
     el.addEventListener("click", closeDrawer);
   });
 
-  subjectBack.addEventListener("click", () => openDrawer(activePeriod));
+  subjectBack.addEventListener("click", closeSubjectPage);
+
+  const subjectOpenDrawerBtn = subjectPage.querySelector("[data-subject-open-drawer]");
+  subjectOpenDrawerBtn.addEventListener("click", () => openDrawer(activePeriod));
 
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (!subjectPage.hidden) {
-      openDrawer(activePeriod);
+      closeSubjectPage();
     } else if (drawer.classList.contains("is-open")) {
       closeDrawer();
     }
