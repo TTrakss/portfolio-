@@ -854,20 +854,22 @@ main {
 
 .subject-page__drawer-btn {
   appearance: none;
-  background: none;
-  border: 1px solid var(--border);
+  background: var(--accent-2);
+  border: 1px solid var(--accent-2);
   border-radius: 999px;
-  color: var(--text-muted);
+  color: #fff;
   font-family: var(--font-mono);
+  font-weight: 600;
   font-size: 0.78rem;
   padding: 0.4rem 0.9rem;
   cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
 
 .subject-page__drawer-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(124, 92, 255, 0.35);
+  opacity: 0.92;
 }
 
 .subject-page__period {
