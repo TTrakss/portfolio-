@@ -766,7 +766,7 @@ main {
 }
 
 .drawer-item img {
-  cursor: zoom-in;
+  cursor: pointer;
   transition: opacity 0.2s ease;
 }
 
