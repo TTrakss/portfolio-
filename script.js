@@ -31,6 +31,11 @@ const PLACEHOLDER_ICON = `
 const PROJECTS = {
   gf1: [
     {
+      id: "intro",
+      title: "Intro",
+      items: [],
+    },
+    {
       id: "danmark-foer-nu",
       title: "Danmark før og nu + praktikplads",
       items: [
@@ -138,7 +143,14 @@ if (drawer && subjectPage) {
     subjectPeriodLabel.textContent = period.toUpperCase();
     subjectTitle.textContent = subject.title;
     subjectContent.innerHTML = "";
-    subject.items.forEach((item) => subjectContent.appendChild(renderItem(item)));
+    if (subject.items.length) {
+      subject.items.forEach((item) => subjectContent.appendChild(renderItem(item)));
+    } else {
+      const empty = document.createElement("p");
+      empty.className = "subject-page__empty";
+      empty.textContent = "Der er ikke tilføjet indhold her endnu.";
+      subjectContent.appendChild(empty);
+    }
     subjectPage.hidden = false;
     window.scrollTo(0, 0);
   }
