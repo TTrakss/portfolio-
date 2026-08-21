@@ -174,10 +174,6 @@ if (drawer && subjectPage) {
     const card = document.createElement("div");
     card.className = "drawer-item";
 
-    const heading = document.createElement("h4");
-    heading.textContent = item.title;
-    card.appendChild(heading);
-
     if (item.video) {
       const video = document.createElement("video");
       video.src = item.video;
@@ -196,6 +192,10 @@ if (drawer && subjectPage) {
     } else {
       card.appendChild(buildPlaceholder());
     }
+
+    const heading = document.createElement("h4");
+    heading.textContent = item.title;
+    card.appendChild(heading);
 
     if (item.legend) {
       const dl = document.createElement("dl");
