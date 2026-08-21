@@ -252,22 +252,40 @@ if (drawer && subjectPage) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       const ctx = new AudioCtx();
       const now = ctx.currentTime;
-      const ticks = 5;
-      for (let i = 0; i < ticks; i++) {
-        const t = now + i * 0.09 + Math.random() * 0.02;
+
+      // Ticks that slow down over time, mimicking a die losing momentum
+      const tickTimes = [0, 0.08, 0.15, 0.21, 0.28, 0.37, 0.47, 0.59, 0.73, 0.9, 1.1];
+      tickTimes.forEach((offset) => {
+        const t = now + offset + Math.random() * 0.015;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "square";
-        osc.frequency.value = 300 + Math.random() * 500;
+        osc.frequency.value = 280 + Math.random() * 480;
         gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.exponentialRampToValueAtTime(0.25, t + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.22, t + 0.005);
         gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(t);
         osc.stop(t + 0.07);
-      }
-      setTimeout(() => ctx.close(), (ticks * 0.09 + 0.3) * 1000);
+      });
+
+      // Landing thud once it settles
+      const thudTime = now + 1.22;
+      const thudOsc = ctx.createOscillator();
+      const thudGain = ctx.createGain();
+      thudOsc.type = "sine";
+      thudOsc.frequency.setValueAtTime(150, thudTime);
+      thudOsc.frequency.exponentialRampToValueAtTime(60, thudTime + 0.15);
+      thudGain.gain.setValueAtTime(0.0001, thudTime);
+      thudGain.gain.exponentialRampToValueAtTime(0.35, thudTime + 0.01);
+      thudGain.gain.exponentialRampToValueAtTime(0.0001, thudTime + 0.2);
+      thudOsc.connect(thudGain);
+      thudGain.connect(ctx.destination);
+      thudOsc.start(thudTime);
+      thudOsc.stop(thudTime + 0.22);
+
+      setTimeout(() => ctx.close(), 1700);
     } catch (e) {
       // Web Audio not available — fail silently
     }
@@ -275,6 +293,7 @@ if (drawer && subjectPage) {
 
   const randomBtn = drawer.querySelector("#randomBtn");
   const randomDice = randomBtn.querySelector(".drawer__random-dice");
+  const diceFlash = document.getElementById("diceFlash");
 
   randomBtn.addEventListener("click", () => {
     const allSubjects = [];
@@ -294,6 +313,11 @@ if (drawer && subjectPage) {
 
     setTimeout(() => {
       openSubjectPage(pick.period, pick.subject);
-    }, 650);
+      if (diceFlash) {
+        diceFlash.classList.remove("is-active");
+        void diceFlash.offsetWidth;
+        diceFlash.classList.add("is-active");
+      }
+    }, 1250);
   });
 }
