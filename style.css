@@ -754,10 +754,35 @@ main {
   color: var(--text);
 }
 
-.drawer-item img {
+.drawer-item img,
+.drawer-item video {
   width: 100%;
   border-radius: 6px;
   display: block;
+  background: #000;
+}
+
+.drawer-item__legend {
+  margin: 1rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 0.9rem;
+}
+
+.drawer-item__legend dt {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.drawer-item__legend dd {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
 }
 
 .drawer-item__placeholder {

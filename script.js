@@ -84,7 +84,12 @@ const PROJECTS = {
     {
       id: "intro",
       title: "Intro",
-      items: [],
+      items: [
+        {
+          title: "Pitch en farve - Royal blå",
+          video: "videos/royal-blaa.mp4",
+        },
+      ],
     },
     {
       id: "danmark-foer-nu",
@@ -93,6 +98,21 @@ const PROJECTS = {
         {
           title: "Artikel om filmen Kongelig affære",
           image: "images/projects/kongelig-affaere.jpg",
+        },
+        {
+          title: "Farvekodet analyse af artiklens opbygning",
+          image: "images/projects/kongelig-affaere-annoteret.png",
+          legend: [
+            { term: "Rubrik", definition: "Den store, fede hovedoverskrift øverst på artiklen." },
+            { term: "Byline", definition: "Info-linjen med dato, kategori og afsender." },
+            { term: "Overskrift", definition: "Overskriften til et afsnit/underhistorie." },
+            { term: "Underrubrik", definition: "Den kursiverede tekst, der uddyber overskriften." },
+            { term: "Manchet", definition: "Det indledende afsnit, der opsummerer historien." },
+            { term: "Billede", definition: "Fotos, der illustrerer artiklen." },
+            { term: "Billedetekst", definition: "Kort tekst, der forklarer hvad billedet viser." },
+            { term: "Mellemrubrik", definition: "Mindre overskrift midt i brødteksten, der deler den op." },
+            { term: "Brødtekst", definition: "Selve den løbende tekst i artiklen." },
+          ],
         },
       ],
     },
@@ -158,7 +178,13 @@ if (drawer && subjectPage) {
     heading.textContent = item.title;
     card.appendChild(heading);
 
-    if (item.image) {
+    if (item.video) {
+      const video = document.createElement("video");
+      video.src = item.video;
+      video.controls = true;
+      video.preload = "metadata";
+      card.appendChild(video);
+    } else if (item.image) {
       const img = document.createElement("img");
       img.src = item.image;
       img.alt = item.title;
@@ -169,6 +195,20 @@ if (drawer && subjectPage) {
       card.appendChild(img);
     } else {
       card.appendChild(buildPlaceholder());
+    }
+
+    if (item.legend) {
+      const dl = document.createElement("dl");
+      dl.className = "drawer-item__legend";
+      item.legend.forEach((entry) => {
+        const dt = document.createElement("dt");
+        dt.textContent = entry.term;
+        const dd = document.createElement("dd");
+        dd.textContent = entry.definition;
+        dl.appendChild(dt);
+        dl.appendChild(dd);
+      });
+      card.appendChild(dl);
     }
 
     return card;
