@@ -65,6 +65,12 @@ if ("IntersectionObserver" in window && revealEls.length) {
   revealEls.forEach((el) => el.classList.add("is-visible"));
 }
 
+const SUBJECT_ICON = `
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+  </svg>
+`;
+
 const PLACEHOLDER_ICON = `
   <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <rect x="3" y="4" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/>
@@ -105,6 +111,7 @@ if (drawer && subjectPage) {
   const subjectTitle = subjectPage.querySelector("[data-subject-title]");
   const subjectContent = subjectPage.querySelector("[data-subject-content]");
   let activePeriod = "gf1";
+  let activeSubjectId = null;
 
   function renderSubjectList(period) {
     const subjects = PROJECTS[period] || [];
@@ -123,7 +130,20 @@ if (drawer && subjectPage) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "drawer__subject-btn";
-      btn.textContent = subject.title;
+      if (subject.id === activeSubjectId) {
+        btn.classList.add("is-current");
+      }
+
+      const icon = document.createElement("span");
+      icon.className = "drawer__subject-icon";
+      icon.innerHTML = SUBJECT_ICON;
+      btn.appendChild(icon);
+
+      const text = document.createElement("span");
+      text.className = "drawer__subject-text";
+      text.textContent = subject.title;
+      btn.appendChild(text);
+
       btn.addEventListener("click", () => openSubjectPage(period, subject));
       li.appendChild(btn);
       listView.appendChild(li);
@@ -185,6 +205,8 @@ if (drawer && subjectPage) {
 
   function openSubjectPage(period, subject) {
     closeDrawer();
+    activePeriod = period;
+    activeSubjectId = subject.id;
     subjectPeriodLabel.textContent = period.toUpperCase();
     subjectTitle.textContent = subject.title;
     subjectContent.innerHTML = "";
