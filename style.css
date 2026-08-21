@@ -68,11 +68,10 @@ body {
 .bg-decor__grid {
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%234dd6c4' stroke-width='1' stroke-opacity='0.16'%3E%3Cpath d='M12 12 H52 V52 H92'/%3E%3Cpath d='M110 20 V60 H80'/%3E%3Cpath d='M20 80 V120 H70 V100'/%3E%3Cpath d='M100 90 H130 V130'/%3E%3C/g%3E%3Cg fill='%237c5cff' fill-opacity='0.22'%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Ccircle cx='52' cy='52' r='2'/%3E%3Ccircle cx='92' cy='52' r='2'/%3E%3Ccircle cx='110' cy='60' r='2'/%3E%3Ccircle cx='70' cy='120' r='2'/%3E%3Ccircle cx='70' cy='100' r='2'/%3E%3Ccircle cx='130' cy='130' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 140px 140px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 20%, #000 45%, transparent 100%);
+  opacity: 0.8;
 }
 
 @keyframes drift {
