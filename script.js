@@ -133,6 +133,33 @@ if (drawer && subjectPage) {
   let activePeriod = "gf1";
   let activeSubjectId = null;
 
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+
+  function openLightbox(src, alt) {
+    if (!lightbox || !lightboxImg) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || "";
+    lightbox.classList.add("is-open");
+    lightbox.setAttribute("aria-hidden", "false");
+  }
+
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.classList.remove("is-open");
+    lightbox.setAttribute("aria-hidden", "true");
+  }
+
+  if (lightbox) {
+    lightbox.addEventListener("click", closeLightbox);
+    lightbox.querySelectorAll("[data-lightbox-close]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeLightbox();
+      });
+    });
+  }
+
   function renderSubjectList(period) {
     const subjects = PROJECTS[period] || [];
     listView.innerHTML = "";
@@ -188,6 +215,7 @@ if (drawer && subjectPage) {
       img.addEventListener("error", () => {
         img.replaceWith(buildPlaceholder());
       });
+      img.addEventListener("click", () => openLightbox(item.image, item.title));
       card.appendChild(img);
     } else {
       card.appendChild(buildPlaceholder());
@@ -280,7 +308,9 @@ if (drawer && subjectPage) {
 
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (drawer.classList.contains("is-open")) {
+    if (lightbox && lightbox.classList.contains("is-open")) {
+      closeLightbox();
+    } else if (drawer.classList.contains("is-open")) {
       closeDrawer();
     } else if (!subjectPage.hidden) {
       closeSubjectPage();
