@@ -45,14 +45,15 @@ const PROJECTS = {
 };
 
 const drawer = document.getElementById("projectDrawer");
+const subjectPage = document.getElementById("subjectPage");
 
-if (drawer) {
+if (drawer && subjectPage) {
   const tabs = drawer.querySelectorAll(".drawer__tab");
   const listView = drawer.querySelector('[data-view="list"]');
-  const detailView = drawer.querySelector('[data-view="detail"]');
-  const detailTitle = drawer.querySelector(".drawer__detail-title");
-  const detailContent = drawer.querySelector(".drawer__detail-content");
-  const backBtn = drawer.querySelector("[data-back]");
+  const subjectBack = subjectPage.querySelector("[data-subject-back]");
+  const subjectPeriodLabel = subjectPage.querySelector("[data-subject-period]");
+  const subjectTitle = subjectPage.querySelector("[data-subject-title]");
+  const subjectContent = subjectPage.querySelector("[data-subject-content]");
   let activePeriod = "gf1";
 
   function renderSubjectList(period) {
@@ -73,7 +74,7 @@ if (drawer) {
       btn.type = "button";
       btn.className = "drawer__subject-btn";
       btn.textContent = subject.title;
-      btn.addEventListener("click", () => openSubject(period, subject));
+      btn.addEventListener("click", () => openSubjectPage(period, subject));
       li.appendChild(btn);
       listView.appendChild(li);
     });
@@ -110,36 +111,21 @@ if (drawer) {
     return div;
   }
 
-  function openSubject(period, subject) {
-    detailTitle.textContent = subject.title;
-    detailContent.innerHTML = "";
-    subject.items.forEach((item) => detailContent.appendChild(renderItem(item)));
-    listView.hidden = true;
-    detailView.hidden = false;
-  }
-
-  function showList() {
-    detailView.hidden = true;
-    listView.hidden = false;
-  }
-
   function setActiveTab(period) {
     activePeriod = period;
     tabs.forEach((tab) => tab.classList.toggle("is-active", tab.dataset.period === period));
     renderSubjectList(period);
-    showList();
   }
 
   tabs.forEach((tab) => {
     tab.addEventListener("click", () => setActiveTab(tab.dataset.period));
   });
 
-  backBtn.addEventListener("click", showList);
-
-  function openDrawer() {
+  function openDrawer(period) {
+    closeSubjectPage();
     drawer.classList.add("is-open");
     drawer.setAttribute("aria-hidden", "false");
-    setActiveTab("gf1");
+    setActiveTab(period || "gf1");
   }
 
   function closeDrawer() {
@@ -147,16 +133,35 @@ if (drawer) {
     drawer.setAttribute("aria-hidden", "true");
   }
 
+  function openSubjectPage(period, subject) {
+    closeDrawer();
+    subjectPeriodLabel.textContent = period.toUpperCase();
+    subjectTitle.textContent = subject.title;
+    subjectContent.innerHTML = "";
+    subject.items.forEach((item) => subjectContent.appendChild(renderItem(item)));
+    subjectPage.hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  function closeSubjectPage() {
+    subjectPage.hidden = true;
+  }
+
   document.querySelectorAll("[data-open-drawer]").forEach((btn) => {
-    btn.addEventListener("click", openDrawer);
+    btn.addEventListener("click", () => openDrawer());
   });
 
   drawer.querySelectorAll("[data-close-drawer]").forEach((el) => {
     el.addEventListener("click", closeDrawer);
   });
 
+  subjectBack.addEventListener("click", () => openDrawer(activePeriod));
+
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && drawer.classList.contains("is-open")) {
+    if (e.key !== "Escape") return;
+    if (!subjectPage.hidden) {
+      openDrawer(activePeriod);
+    } else if (drawer.classList.contains("is-open")) {
       closeDrawer();
     }
   });

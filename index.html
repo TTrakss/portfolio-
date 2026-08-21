@@ -108,12 +108,18 @@
       </div>
       <div class="drawer__body">
         <ul class="drawer__subjects" data-view="list"></ul>
-        <div class="drawer__detail" data-view="detail" hidden>
-          <button type="button" class="drawer__back" data-back>&larr; Tilbage til emner</button>
-          <h3 class="drawer__detail-title"></h3>
-          <div class="drawer__detail-content"></div>
-        </div>
       </div>
+    </div>
+  </div>
+
+  <div class="subject-page" id="subjectPage" hidden>
+    <header class="subject-page__header">
+      <button type="button" class="subject-page__back" data-subject-back>&larr; Tilbage til projekter</button>
+      <span class="subject-page__period" data-subject-period></span>
+    </header>
+    <div class="subject-page__inner">
+      <h2 class="subject-page__title" data-subject-title></h2>
+      <div class="subject-page__content" data-subject-content></div>
     </div>
   </div>
 
