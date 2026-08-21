@@ -192,7 +192,6 @@ if (drawer && subjectPage) {
   });
 
   function openDrawer(period) {
-    closeSubjectPage();
     drawer.classList.add("is-open");
     drawer.setAttribute("aria-hidden", "false");
     setActiveTab(period || "gf1");
@@ -241,10 +240,60 @@ if (drawer && subjectPage) {
 
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (!subjectPage.hidden) {
-      closeSubjectPage();
-    } else if (drawer.classList.contains("is-open")) {
+    if (drawer.classList.contains("is-open")) {
       closeDrawer();
+    } else if (!subjectPage.hidden) {
+      closeSubjectPage();
     }
+  });
+
+  function playDiceSound() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      const ticks = 5;
+      for (let i = 0; i < ticks; i++) {
+        const t = now + i * 0.09 + Math.random() * 0.02;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.value = 300 + Math.random() * 500;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.25, t + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.07);
+      }
+      setTimeout(() => ctx.close(), (ticks * 0.09 + 0.3) * 1000);
+    } catch (e) {
+      // Web Audio not available — fail silently
+    }
+  }
+
+  const randomBtn = drawer.querySelector("#randomBtn");
+  const randomDice = randomBtn.querySelector(".drawer__random-dice");
+
+  randomBtn.addEventListener("click", () => {
+    const allSubjects = [];
+    Object.keys(PROJECTS).forEach((period) => {
+      PROJECTS[period].forEach((subject) => {
+        allSubjects.push({ period, subject });
+      });
+    });
+    if (!allSubjects.length) return;
+
+    randomDice.classList.remove("is-rolling");
+    void randomDice.offsetWidth;
+    randomDice.classList.add("is-rolling");
+    playDiceSound();
+
+    const pick = allSubjects[Math.floor(Math.random() * allSubjects.length)];
+
+    setTimeout(() => {
+      openSubjectPage(pick.period, pick.subject);
+    }, 650);
   });
 }

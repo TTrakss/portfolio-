@@ -428,7 +428,7 @@ main {
 .drawer {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 300;
   visibility: hidden;
   pointer-events: none;
 }
@@ -458,7 +458,10 @@ main {
   bottom: 0.75rem;
   height: auto;
   width: min(400px, calc(100% - 1.5rem));
-  background: var(--bg-alt);
+  background-color: var(--bg-alt);
+  background-image:
+    radial-gradient(circle at 15% -10%, rgba(77, 214, 196, 0.16), transparent 55%),
+    radial-gradient(circle at 100% 115%, rgba(124, 92, 255, 0.16), transparent 55%);
   border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: -20px 0 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(77, 214, 196, 0.08);
@@ -490,10 +493,18 @@ main {
 
 .drawer__header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
   padding: 1.5rem 1.25rem 1.25rem;
+}
+
+.drawer__header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  flex: 1;
 }
 
 .drawer__tabs {
@@ -503,6 +514,65 @@ main {
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 0.25rem;
+}
+
+.drawer__random {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-2);
+  border-radius: 999px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.5rem 1.1rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.drawer__random:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(124, 92, 255, 0.35);
+}
+
+.drawer__random-dice {
+  font-size: 1.2rem;
+  display: inline-block;
+  transform-origin: 50% 50%;
+}
+
+.drawer__random-dice.is-rolling {
+  animation: dice-roll 0.7s ease;
+}
+
+@keyframes dice-roll {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  20% {
+    transform: rotate(120deg) scale(1.2);
+  }
+  40% {
+    transform: rotate(240deg) scale(0.85);
+  }
+  60% {
+    transform: rotate(360deg) scale(1.2);
+  }
+  80% {
+    transform: rotate(480deg) scale(0.9);
+  }
+  100% {
+    transform: rotate(720deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer__random-dice.is-rolling {
+    animation: none;
+  }
 }
 
 .drawer__tab {

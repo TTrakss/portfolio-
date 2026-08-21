@@ -100,9 +100,15 @@
     <div class="drawer__overlay" data-close-drawer></div>
     <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="Mine projekter">
       <div class="drawer__header">
-        <div class="drawer__tabs" role="tablist">
-          <button type="button" class="drawer__tab" data-period="gf1" role="tab">GF1</button>
-          <button type="button" class="drawer__tab" data-period="gf2" role="tab">GF2</button>
+        <div class="drawer__header-controls">
+          <div class="drawer__tabs" role="tablist">
+            <button type="button" class="drawer__tab" data-period="gf1" role="tab">GF1</button>
+            <button type="button" class="drawer__tab" data-period="gf2" role="tab">GF2</button>
+          </div>
+          <button type="button" class="drawer__random" id="randomBtn">
+            <span class="drawer__random-dice" aria-hidden="true">🎲</span>
+            Tilfældig
+          </button>
         </div>
         <button type="button" class="drawer__close" data-close-drawer aria-label="Luk">&times;</button>
       </div>
