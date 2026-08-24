@@ -118,7 +118,7 @@ const PROJECTS = {
     },
     {
       id: "kolding",
-      title: "Kolding",
+      title: "Projekt Kolding",
       items: [],
     },
   ],
