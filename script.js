@@ -116,6 +116,11 @@ const PROJECTS = {
         },
       ],
     },
+    {
+      id: "kolding",
+      title: "Kolding",
+      items: [],
+    },
   ],
   gf2: [],
 };
