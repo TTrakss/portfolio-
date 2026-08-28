@@ -35,7 +35,7 @@ a {
 }
 
 .web-svg {
-  position: fixed;
+  position: absolute;
   width: 320px;
   height: 320px;
   pointer-events: none;
