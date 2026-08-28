@@ -34,66 +34,86 @@ a {
   color: var(--sm-blue-light);
 }
 
-.web-corner {
+.web-svg {
   position: fixed;
   width: 320px;
   height: 320px;
   pointer-events: none;
-  opacity: 0.32;
   z-index: 0;
-  background-repeat: no-repeat;
-  background-image: repeating-conic-gradient(
-      from 0deg,
-      rgba(255, 255, 255, 0.5) 0deg 1deg,
-      transparent 1deg 15deg
-    ),
-    repeating-radial-gradient(
-      circle,
-      rgba(255, 255, 255, 0.35) 0px 1px,
-      transparent 1px 26px
-    );
-  mask-image: radial-gradient(circle at 0 0, #000 60%, transparent 100%);
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.22;
+  filter: drop-shadow(0 0 6px rgba(226, 36, 42, 0.15));
 }
 
-.web-corner--tl {
+.web-svg--tl {
   top: 0;
   left: 0;
 }
 
-.web-corner--tr {
+.web-svg--tr {
   top: 0;
   right: 0;
   transform: scaleX(-1);
 }
 
-.web-corner--bl {
+.web-svg--bl {
   bottom: 0;
   left: 0;
   transform: scaleY(-1);
 }
 
-.web-corner--br {
+.web-svg--br {
   bottom: 0;
   right: 0;
   transform: scale(-1, -1);
 }
 
-.web-strands {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
+.hanging-spider {
+  position: absolute;
+  top: 0;
+  left: 62%;
+  z-index: 2;
   pointer-events: none;
-  opacity: 0.07;
-  background-image: repeating-linear-gradient(
-      45deg,
-      rgba(255, 255, 255, 0.6) 0px 1px,
-      transparent 1px 90px
-    ),
-    repeating-linear-gradient(
-      -45deg,
-      rgba(255, 255, 255, 0.6) 0px 1px,
-      transparent 1px 90px
-    );
+  transform-origin: top center;
+  animation: spider-swing 4.5s ease-in-out infinite;
+}
+
+.hanging-spider__thread {
+  width: 1px;
+  height: 140px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.hanging-spider__body {
+  font-size: 1.6rem;
+  text-align: center;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+}
+
+@keyframes spider-swing {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hanging-spider {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .hanging-spider {
+    display: none;
+  }
 }
 
 .sm-nav {
@@ -294,8 +314,7 @@ a {
 }
 
 @media (max-width: 640px) {
-  .web-corner,
-  .web-strands {
+  .web-svg {
     display: none;
   }
 }
