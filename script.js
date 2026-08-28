@@ -124,6 +124,11 @@ const PROJECTS = {
           title: "Portrætartikel: Jesper Buch",
           pdf: "documents/portraet-jesper-buch.pdf",
         },
+        {
+          title: "Mit projekt om Kolding: et Spider-Man svinge-spil",
+          image: "images/projects/kolding-spiderman.png",
+          cta: { label: "Få spillet →", href: "spiderman.html" },
+        },
       ],
     },
   ],
@@ -298,6 +303,14 @@ if (drawer && subjectPage) {
       link.className = "drawer-item__pdf-link";
       link.textContent = "Åbn PDF i nyt vindue ↗";
       card.appendChild(link);
+    }
+
+    if (item.cta) {
+      const cta = document.createElement("a");
+      cta.href = item.cta.href;
+      cta.className = "drawer-item__cta";
+      cta.textContent = item.cta.label;
+      card.appendChild(cta);
     }
 
     if (item.legend) {
