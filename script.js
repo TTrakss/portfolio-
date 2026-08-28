@@ -119,7 +119,12 @@ const PROJECTS = {
     {
       id: "kolding",
       title: "Projekt Kolding",
-      items: [],
+      items: [
+        {
+          title: "Portrætartikel: Jesper Buch",
+          pdf: "documents/portraet-jesper-buch.pdf",
+        },
+      ],
     },
   ],
   gf2: [],
@@ -218,6 +223,12 @@ if (drawer && subjectPage) {
       video.controls = true;
       video.preload = "metadata";
       card.appendChild(video);
+    } else if (item.pdf) {
+      const embed = document.createElement("embed");
+      embed.src = item.pdf;
+      embed.type = "application/pdf";
+      embed.className = "drawer-item__pdf";
+      card.appendChild(embed);
     } else if (item.image) {
       const img = document.createElement("img");
       img.src = item.image;
@@ -235,6 +246,16 @@ if (drawer && subjectPage) {
     const heading = document.createElement("h4");
     heading.textContent = item.title;
     card.appendChild(heading);
+
+    if (item.pdf) {
+      const link = document.createElement("a");
+      link.href = item.pdf;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.className = "drawer-item__pdf-link";
+      link.textContent = "Åbn PDF i nyt vindue ↗";
+      card.appendChild(link);
+    }
 
     if (item.legend) {
       const dl = document.createElement("dl");
