@@ -181,7 +181,7 @@ if (drawer && subjectPage) {
 
   function openPdfLightbox(src) {
     if (!pdfLightbox || !pdfLightboxEmbed) return;
-    pdfLightboxEmbed.src = src + "#view=FitH";
+    pdfLightboxEmbed.src = src + "#view=Fit";
     pdfLightbox.classList.add("is-open");
     pdfLightbox.setAttribute("aria-hidden", "false");
   }
@@ -258,7 +258,7 @@ if (drawer && subjectPage) {
       wrap.className = "drawer-item__pdf-wrap";
 
       const embed = document.createElement("embed");
-      embed.src = item.pdf + "#view=FitH&toolbar=0";
+      embed.src = item.pdf + "#view=Fit&toolbar=0";
       embed.type = "application/pdf";
       embed.className = "drawer-item__pdf";
       wrap.appendChild(embed);
