@@ -36,18 +36,22 @@
     </defs>
   </svg>
 
-  <svg class="web-svg web-svg--tl" viewBox="0 0 320 320" aria-hidden="true"><use href="#corner-web" /></svg>
-  <svg class="web-svg web-svg--tr" viewBox="0 0 320 320" aria-hidden="true"><use href="#corner-web" /></svg>
-  <svg class="web-svg web-svg--bl" viewBox="0 0 320 320" aria-hidden="true"><use href="#corner-web" /></svg>
-  <svg class="web-svg web-svg--br" viewBox="0 0 320 320" aria-hidden="true"><use href="#corner-web" /></svg>
+  <div class="web-bg" id="webBg">
+    <svg class="web-svg web-svg--tl" data-speed="0.12" viewBox="0 0 320 320" aria-hidden="true"><use href="#corner-web" /></svg>
+    <svg class="web-svg web-svg--tr" data-speed="0.12" viewBox="0 0 320 320" aria-hidden="true"><use href="#corner-web" /></svg>
+    <svg class="web-svg web-svg--bl" viewBox="0 0 320 320" aria-hidden="true"><use href="#corner-web" /></svg>
+    <svg class="web-svg web-svg--br" viewBox="0 0 320 320" aria-hidden="true"><use href="#corner-web" /></svg>
 
-  <div class="web-swinger" aria-hidden="true">
-    <svg class="web-swinger__figure" viewBox="0 0 40 60"><use href="#spidey-figure" /></svg>
-  </div>
+    <div class="web-swinger" data-speed="0.22" aria-hidden="true">
+      <svg class="web-swinger__figure" viewBox="0 0 40 60"><use href="#spidey-figure" /></svg>
+    </div>
 
-  <div class="hanging-spider" aria-hidden="true">
-    <div class="hanging-spider__thread"></div>
-    <div class="hanging-spider__body">🕷️</div>
+    <div class="parallax-layer" data-speed="0.3">
+      <div class="hanging-spider" aria-hidden="true">
+        <div class="hanging-spider__thread"></div>
+        <div class="hanging-spider__body">🕷️</div>
+      </div>
+    </div>
   </div>
 
   <header class="sm-nav">
@@ -78,6 +82,7 @@
   </section>
 
   <section class="sm-section sm-controls">
+    <svg class="web-svg web-svg--mid web-svg--mid-left" viewBox="0 0 320 320" aria-hidden="true"><use href="#corner-web" /></svg>
     <h2>Styring</h2>
     <div class="sm-controls__grid">
       <div class="sm-key"><span>WASD</span>Løb / styr i luften</div>
@@ -97,6 +102,7 @@
   </section>
 
   <section id="download" class="sm-section sm-download">
+    <svg class="web-svg web-svg--mid web-svg--mid-right" viewBox="0 0 320 320" aria-hidden="true"><use href="#corner-web" /></svg>
     <h2>Installer spillet</h2>
     <p>
       Download zip-filen og pak den ud — den indeholder begge filer
@@ -109,5 +115,7 @@
   <footer class="sm-footer">
     <p>Et skoleprojekt af Micas Ficarra Dam — del af <a href="index.html">portfolioet</a>.</p>
   </footer>
+
+  <script src="spiderman.js"></script>
 </body>
 </html>

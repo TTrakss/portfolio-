@@ -51,12 +51,13 @@ a {
 .web-svg--tl {
   top: 0;
   left: 0;
+  transform: translateY(var(--py, 0px));
 }
 
 .web-svg--tr {
   top: 0;
   right: 0;
-  transform: scaleX(-1);
+  transform: scaleX(-1) translateY(var(--py, 0px));
 }
 
 .web-svg--bl {
@@ -69,6 +70,31 @@ a {
   bottom: 0;
   right: 0;
   transform: scale(-1, -1);
+}
+
+.web-svg--mid {
+  width: 200px;
+  height: 200px;
+  opacity: 0.16;
+}
+
+.web-svg--mid-left {
+  top: -1.5rem;
+  left: -1.5rem;
+}
+
+.web-svg--mid-right {
+  top: -1.5rem;
+  right: -1.5rem;
+  transform: scaleX(-1);
+}
+
+.parallax-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  transform: translateY(var(--py, 0px));
 }
 
 .hanging-spider {
@@ -125,6 +151,7 @@ a {
   overflow: visible;
   z-index: 0;
   pointer-events: none;
+  transform: translateY(var(--py, 0px));
 }
 
 .web-swinger__figure {
