@@ -176,6 +176,36 @@ if (drawer && subjectPage) {
     });
   }
 
+  const pdfLightbox = document.getElementById("pdfLightbox");
+  const pdfLightboxEmbed = document.getElementById("pdfLightboxEmbed");
+
+  function openPdfLightbox(src) {
+    if (!pdfLightbox || !pdfLightboxEmbed) return;
+    pdfLightboxEmbed.src = src + "#view=FitH";
+    pdfLightbox.classList.add("is-open");
+    pdfLightbox.setAttribute("aria-hidden", "false");
+  }
+
+  function closePdfLightbox() {
+    if (!pdfLightbox) return;
+    pdfLightbox.classList.remove("is-open");
+    pdfLightbox.setAttribute("aria-hidden", "true");
+    pdfLightboxEmbed.src = "";
+  }
+
+  if (pdfLightbox) {
+    pdfLightbox.addEventListener("click", closePdfLightbox);
+    pdfLightbox.querySelectorAll("[data-pdf-lightbox-close]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closePdfLightbox();
+      });
+    });
+    pdfLightbox.querySelector(".pdf-lightbox__panel").addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+  }
+
   function renderSubjectList(period) {
     const subjects = PROJECTS[period] || [];
     listView.innerHTML = "";
@@ -224,11 +254,24 @@ if (drawer && subjectPage) {
       video.preload = "metadata";
       card.appendChild(video);
     } else if (item.pdf) {
+      const wrap = document.createElement("div");
+      wrap.className = "drawer-item__pdf-wrap";
+
       const embed = document.createElement("embed");
-      embed.src = item.pdf;
+      embed.src = item.pdf + "#view=FitH&toolbar=0";
       embed.type = "application/pdf";
       embed.className = "drawer-item__pdf";
-      card.appendChild(embed);
+      wrap.appendChild(embed);
+
+      const overlay = document.createElement("button");
+      overlay.type = "button";
+      overlay.className = "drawer-item__pdf-overlay";
+      overlay.setAttribute("aria-label", "Forstør " + item.title);
+      overlay.innerHTML = '<span>Klik for at forstørre 🔍</span>';
+      overlay.addEventListener("click", () => openPdfLightbox(item.pdf, item.title));
+      wrap.appendChild(overlay);
+
+      card.appendChild(wrap);
     } else if (item.image) {
       const img = document.createElement("img");
       img.src = item.image;
@@ -340,7 +383,9 @@ if (drawer && subjectPage) {
 
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (lightbox && lightbox.classList.contains("is-open")) {
+    if (pdfLightbox && pdfLightbox.classList.contains("is-open")) {
+      closePdfLightbox();
+    } else if (lightbox && lightbox.classList.contains("is-open")) {
       closeLightbox();
     } else if (drawer.classList.contains("is-open")) {
       closeDrawer();
