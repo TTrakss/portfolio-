@@ -1,25 +1,15 @@
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const parallaxEls = document.querySelectorAll("[data-speed]");
-const sideThread = document.getElementById("sideWebThread");
 
-if ((parallaxEls.length || sideThread) && (!reduceMotion || sideThread)) {
+if (parallaxEls.length && !reduceMotion) {
   let ticking = false;
 
-  function update() {
+  function updateParallax() {
     const y = window.scrollY;
-
-    if (!reduceMotion) {
-      parallaxEls.forEach((el) => {
-        const speed = parseFloat(el.dataset.speed) || 0;
-        el.style.setProperty("--py", y * speed + "px");
-      });
-    }
-
-    if (sideThread) {
-      const height = Math.min(40 + y * 0.18, 320);
-      sideThread.style.height = height + "px";
-    }
-
+    parallaxEls.forEach((el) => {
+      const speed = parseFloat(el.dataset.speed) || 0;
+      el.style.setProperty("--py", y * speed + "px");
+    });
     ticking = false;
   }
 
@@ -27,12 +17,12 @@ if ((parallaxEls.length || sideThread) && (!reduceMotion || sideThread)) {
     "scroll",
     () => {
       if (!ticking) {
-        requestAnimationFrame(update);
+        requestAnimationFrame(updateParallax);
         ticking = true;
       }
     },
     { passive: true }
   );
 
-  update();
+  updateParallax();
 }
