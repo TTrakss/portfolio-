@@ -10,6 +10,9 @@
 <body>
   <div class="web-corner web-corner--tl" aria-hidden="true"></div>
   <div class="web-corner web-corner--tr" aria-hidden="true"></div>
+  <div class="web-corner web-corner--bl" aria-hidden="true"></div>
+  <div class="web-corner web-corner--br" aria-hidden="true"></div>
+  <div class="web-strands" aria-hidden="true"></div>
 
   <header class="sm-nav">
     <a href="index.html#projekter" class="sm-nav__back">&larr; Tilbage til portfolio</a>
@@ -21,6 +24,9 @@
     <p class="sm-subtitle">
       Et lavpoly web-svinge-spil, hvor du svinger rundt over en 3D-model af Kolding
       — forbi Koldinghus, Slotssøen og resten af byen.
+    </p>
+    <p class="sm-subtitle sm-subtitle--accent">
+      Du levler op ved at svinge rundt og besøge nye attraktioner i byen.
     </p>
 
     <div class="sm-cta">
@@ -38,28 +44,39 @@
   <section class="sm-section sm-controls">
     <h2>Styring</h2>
     <div class="sm-controls__grid">
-      <div class="sm-key"><span>WASD</span>Bevæg dig</div>
+      <div class="sm-key"><span>WASD</span>Løb / styr i luften</div>
       <div class="sm-key"><span>Mus</span>Kig rundt</div>
-      <div class="sm-key"><span>Venstreklik</span>Skyd web / sving</div>
-      <div class="sm-key"><span>Hold inde</span>Rul web ind</div>
-      <div class="sm-key"><span>Højreklik</span>Slip webbet</div>
-      <div class="sm-key"><span>Space / Shift</span>Rul web ind</div>
-      <div class="sm-key"><span>Ctrl</span>Rul web ud</div>
-      <div class="sm-key"><span>M</span>Lyd fra/til</div>
+      <div class="sm-key"><span>Venstreklik (tryk)</span>Hurtigt web-sving, der slipper selv efter ankerpunktet</div>
+      <div class="sm-key"><span>Venstreklik (hold)</span>Webbet bliver siddende og ruller dig ind mod ankerpunktet</div>
+      <div class="sm-key"><span>Højreklik</span>Slip webbet med det samme</div>
+      <div class="sm-key"><span>Space (tryk)</span>Hop (på jorden) eller ekstra højde midt i et sving</div>
+      <div class="sm-key"><span>Space / Shift (hold, under sving)</span>Ruller dig ind mod ankerpunktet</div>
+      <div class="sm-key"><span>Ctrl (hold, under sving)</span>Lader webbet køre ud</div>
+      <div class="sm-key"><span>F (hold, som Superman)</span>Flyv i den retning du kigger</div>
+      <div class="sm-key"><span>C (fra level 20)</span>Tilkald din flyvende bil / stig ud — WASD styrer, Space kravler</div>
+      <div class="sm-key"><span>Venstreklik (mens du kører)</span>Bilen skyder også web fra næsen — tryk for at gribe igennem, hold for at trække bilen ind</div>
+      <div class="sm-key"><span>M</span>Slå musik/lyd til/fra</div>
+      <div class="sm-key"><span>Esc</span>Slip musen / pause</div>
     </div>
   </section>
 
   <section id="download" class="sm-section sm-download">
     <h2>Installer spillet</h2>
     <p>
-      Spillet er endnu ikke lagt op til download her på siden.
-      Denne side er klar til det, så snart filen/linket er på plads.
+      Spillet består af to filer. Tryk på knappen for at downloade dem begge —
+      læg dem i samme mappe, og åbn <strong>index.html</strong> i din browser for at starte spillet.
     </p>
-    <span class="sm-btn sm-btn--primary sm-btn--disabled" aria-disabled="true">Kommer snart</span>
+    <button type="button" id="installBtn" class="sm-btn sm-btn--primary">Download spillet</button>
+    <p id="installNote" class="sm-download__note" hidden>
+      Filerne downloader nu (<code>index.html</code> + <code>city-data.js</code>).
+      Læg dem i samme mappe, og åbn <strong>index.html</strong> for at spille!
+    </p>
   </section>
 
   <footer class="sm-footer">
     <p>Et skoleprojekt af Micas Ficarra Dam — del af <a href="index.html">portfolioet</a>.</p>
   </footer>
+
+  <script src="spiderman.js"></script>
 </body>
 </html>

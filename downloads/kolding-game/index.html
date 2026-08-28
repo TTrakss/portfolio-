@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Web-Slinger: Kolding</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin:0; padding:0; overflow:hidden; width:100%; height:100%; background:#0a0e1a; font-family: 'Segoe UI', Arial, sans-serif; }
+  canvas { display:block; }
+
+  #hud { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.8); }
+
+  #crosshair {
+    position:absolute; top:50%; left:50%; width:10px; height:10px; margin:-5px 0 0 -5px;
+    border-radius:50%; border:2px solid rgba(255,255,255,.85); box-shadow:0 0 6px rgba(0,0,0,.6);
+    transition: border-color .12s ease, transform .12s ease;
+  }
+  #crosshair.locked { border-color:#ff2d2d; }
+  #crosshair.target { border-color:#3dff6a; transform:scale(1.4); }
+  #crosshair.nohit { border-color:#ff2d2d; transform:scale(0.8); }
+
+  #speedo { position:absolute; bottom:18px; left:18px; font-size:14px; background:rgba(0,0,0,.35); padding:8px 12px; border-radius:8px; line-height:1.5; }
+  #speedo b { color:#ff5b3d; }
+
+  #controls-hint { position:absolute; bottom:18px; right:18px; font-size:12.5px; background:rgba(0,0,0,.35); padding:10px 14px; border-radius:8px; line-height:1.7; text-align:right; }
+  #controls-hint kbd { background:#222; border:1px solid #555; border-radius:4px; padding:1px 6px; font-size:11px; }
+
+  #landmark-banner {
+    position:absolute; top:22px; left:50%; transform:translateX(-50%);
+    font-size:22px; font-weight:600; letter-spacing:1px; opacity:0; transition:opacity .6s ease;
+    background:rgba(0,0,0,.3); padding:6px 22px; border-radius:20px;
+  }
+  #landmark-banner.show { opacity:1; }
+
+  #compass { position:absolute; top:18px; right:18px; font-size:12px; background:rgba(0,0,0,.35); padding:8px 12px; border-radius:8px; }
+  #muteIcon {
+    position:absolute; top:56px; right:18px; font-size:16px; background:rgba(0,0,0,.35);
+    padding:6px 10px; border-radius:8px; pointer-events:auto; cursor:pointer; user-select:none;
+  }
+
+  #xpbox { position:absolute; top:18px; left:18px; background:rgba(0,0,0,.35); padding:8px 12px; border-radius:8px; width:200px; box-sizing:border-box; }
+  #xpbox .lvl { font-size:13px; font-weight:700; margin-bottom:4px; display:flex; justify-content:space-between; }
+  #xpbox .lvl b { color:#ffd23d; }
+  #xpbox .bar { width:100%; height:8px; background:rgba(255,255,255,.15); border-radius:4px; overflow:hidden; }
+  #xpbox .fill { height:100%; width:0%; background:linear-gradient(90deg,#ff5b3d,#ffd23d); transition:width .3s ease; }
+  #xpbox.superman .fill { background:linear-gradient(90deg,#3d6bff,#e8c34a); }
+
+  #toasts { position:absolute; top:80px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .toast {
+    background:rgba(10,15,30,.75); border:1px solid rgba(255,255,255,.15); padding:8px 20px; border-radius:20px;
+    font-size:14px; font-weight:600; opacity:0; transform:translateY(-8px); transition:opacity .35s ease, transform .35s ease;
+    white-space:nowrap;
+  }
+  .toast.show { opacity:1; transform:translateY(0); }
+  .toast.levelup { font-size:20px; color:#ffd23d; border-color:#ffd23d; }
+  .toast.superman { font-size:24px; color:#ffe27a; border-color:#3d6bff; background:rgba(10,20,60,.85); }
+
+  #startScreen {
+    position:fixed; inset:0; background:linear-gradient(180deg,#1a2540,#0a0e1a 70%);
+    display:flex; align-items:center; justify-content:center; flex-direction:column; color:#fff; z-index:10; text-align:center;
+    padding:20px; box-sizing:border-box; overflow-y:auto;
+  }
+  #startScreen h1 { font-size:44px; margin:0 0 6px; letter-spacing:1px; }
+  #startScreen h1 span { color:#ff3b30; }
+  #startScreen p.sub { opacity:.75; margin:0 0 28px; max-width:560px; }
+  #startBtn {
+    background:#ff3b30; color:#fff; border:none; padding:16px 40px; font-size:18px; border-radius:10px;
+    cursor:pointer; font-weight:600; letter-spacing:.5px; box-shadow:0 6px 20px rgba(255,59,48,.4);
+  }
+  #startBtn:hover { background:#ff5b48; }
+  #startBtn:disabled { background:#555; box-shadow:none; cursor:default; }
+  #instructions { margin-top:34px; text-align:left; background:rgba(255,255,255,.06); padding:18px 26px; border-radius:12px; font-size:14px; line-height:2; }
+  #instructions b { color:#ffb199; }
+  #note { margin-top:18px; font-size:12px; opacity:.5; max-width:520px; }
+  #loadStatus { margin-top:18px; font-size:13px; opacity:.8; }
+
+  #paused {
+    position:fixed; inset:0; background:rgba(5,8,16,.75); color:#fff; display:none;
+    align-items:center; justify-content:center; flex-direction:column; z-index:9;
+  }
+  #paused h2 { margin-bottom:8px; }
+  #paused p { opacity:.7; }
+</style>
+</head>
+<body>
+
+<div id="startScreen">
+  <h1>WEB-SLINGER: <span>KOLDING</span></h1>
+  <p class="sub">Swing through a real, to-scale recreation of central Kolding, Denmark — built from live OpenStreetMap data: Koldinghus castle (with its actual courtyard), Slotssøen, Kolding Å, Sankt Nicolai Kirke, the Rådhus, real parks and trees, dozens of real landmarks, some very tall towers, and the real street grid — as your own web-slinger. Earn XP by swinging and discovering landmarks — reach level 10 and become Superman, reach level 20 and unlock a flying car.</p>
+  <button id="startBtn">CLICK TO SWING IN</button>
+  <div id="loadStatus"></div>
+  <div id="instructions">
+    <div><kbd>W A S D</kbd> — run / air-steer</div>
+    <div><kbd>Mouse</kbd> — look around</div>
+    <div><kbd>Left Click (tap)</kbd> — quick web-swing that lets go on its own once you swing past the anchor</div>
+    <div><kbd>Left Click (hold)</kbd> — web stays attached and reels you in toward the anchor</div>
+    <div><kbd>Right Click</kbd> — let go of the web immediately</div>
+    <div><kbd>Space (tap)</kbd> — jump (on ground) or a boost of extra height mid-swing</div>
+    <div><kbd>Space / Shift (hold, while swinging)</kbd> — reels you in toward the anchor</div>
+    <div><kbd>Ctrl (hold, while swinging)</kbd> — let out rope</div>
+    <div><kbd>F (hold, once you're Superman)</kbd> — fly in the direction you're looking</div>
+    <div><kbd>C (once you're level 20)</kbd> — call your flying car / step out of it — WASD steers, Space climbs</div>
+    <div><kbd>Left Click (while driving)</kbd> — the car shoots webs too, firing from its nose — tap to grapple through, hold to pull the car in</div>
+    <div><kbd>M</kbd> — mute/unmute music and sound</div>
+    <div><kbd>Esc</kbd> — release mouse / pause</div>
+  </div>
+  <div id="note">Swinging distance and discovering new landmarks both earn XP — level up enough (level 10) and you transform into Superman with slower falls and free flight; reach level 20 and a flying car is yours to call anytime with C. Touching down doesn't drop your web either — you stay tethered until you Right Click to let go, so you can bounce straight back into a swing. All music and sound effects are synthesized live in your browser — no audio files, nothing downloaded. Real building footprints/heights, parks, grass, trees and landmarks come from OpenStreetMap (© OpenStreetMap contributors); a handful of very tall towers are added purely for fun and aren't real. This is a fan-made recreation, not an official map.</div>
+</div>
+
+<div id="paused"><h2>Paused</h2><p>Click anywhere to keep swinging</p></div>
+
+<div id="hud">
+  <div id="crosshair"></div>
+  <div id="landmark-banner"></div>
+  <div id="toasts"></div>
+  <div id="xpbox">
+    <div class="lvl"><span id="lvlLabel">Level 1</span> <b id="xpNum">0 XP</b></div>
+    <div class="bar"><div class="fill" id="xpFill"></div></div>
+  </div>
+  <div id="compass"></div>
+  <div id="muteIcon" title="Press M to mute">🔊</div>
+  <div id="speedo">Speed: <b id="spd">0</b> km/h<br>State: <b id="state">Running</b></div>
+  <div id="controls-hint">
+    <kbd>WASD</kbd> move &nbsp; <kbd>Mouse</kbd> look<br>
+    <kbd>LClick tap</kbd> swing-through &nbsp; <kbd>hold</kbd> reel in<br>
+    <kbd>RClick</kbd> let go &nbsp; <kbd>Space/Shift</kbd> reel &nbsp; <kbd>Ctrl</kbd> let out &nbsp; <kbd>M</kbd> mute
+  </div>
+</div>
+
+<script src="city-data.js"></script>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from "three";
+
+const startScreen = document.getElementById('startScreen');
+const startBtn = document.getElementById('startBtn');
+const loadStatus = document.getElementById('loadStatus');
+
+if (!window.CITY_DATA) {
+  loadStatus.textContent = "city-data.js failed to load — make sure it sits next to index.html.";
+  startBtn.disabled = true;
+  throw new Error("CITY_DATA missing");
+}
+const DATA = window.CITY_DATA;
+
+/* ============================= CORE SETUP ============================= */
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8fc7ff);
+scene.fog = new THREE.Fog(0x8fc7ff, 260, 1100);
+
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth/window.innerHeight, 0.1, 3000);
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+const hemi = new THREE.HemisphereLight(0xbfe0ff, 0x3a4a2f, 0.95);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff3d6, 1.25);
+sun.position.set(260, 380, 160);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left = -420; sun.shadow.camera.right = 420;
+sun.shadow.camera.top = 420; sun.shadow.camera.bottom = -420;
+sun.shadow.camera.far = 1000;
+scene.add(sun);
+
+/* ============================= HELPERS ============================= */
+
+function canvasTexture(draw, w=256, h=256) {
+  const c = document.createElement('canvas'); c.width=w; c.height=h;
+  const ctx = c.getContext('2d');
+  draw(ctx, w, h);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeSprite(text, color="#ffffff", scale=1) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.font = "bold 50px Segoe UI, Arial";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(0,0,0,0.4)";
+  roundRect(ctx, 4, 24, 504, 80, 16); ctx.fill();
+  ctx.fillStyle = color;
+  ctx.fillText(text, 256, 82);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map:tex, depthTest:false, transparent:true });
+  const sp = new THREE.Sprite(mat);
+  sp.scale.set(38*scale, 9.5*scale, 1);
+  sp.renderOrder = 999;
+  return sp;
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+function polygonCentroidAndRadius(pts){
+  let cx=0, cz=0;
+  for (const p of pts) { cx += p[0]; cz += p[1]; }
+  cx /= pts.length; cz /= pts.length;
+  let r = 0;
+  for (const p of pts) r = Math.max(r, Math.hypot(p[0]-cx, p[1]-cz));
+  return { cx, cz, r };
+}
+
+/* Build a flat extruded polygon mesh standing from y=0 to y=height, in world x/z coords. */
+function buildExtrudedPolygon(outerPts, innerPts, height, material) {
+  const shape = new THREE.Shape(outerPts.map(p => new THREE.Vector2(p[0], -p[1])));
+  if (innerPts && innerPts.length >= 3) {
+    shape.holes.push(new THREE.Path(innerPts.map(p => new THREE.Vector2(p[0], -p[1]))));
+  }
+  let geo;
+  try {
+    geo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false, steps: 1 });
+  } catch (e) {
+    return null;
+  }
+  geo.rotateX(-Math.PI/2);
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+/* Build a flat ribbon strip mesh (road/river) from a polyline + width, in world x/z, at given y. */
+function buildRibbonGeometry(pts, width, y) {
+  if (pts.length < 2) return null;
+  const positions = [];
+  for (let i=0;i<pts.length;i++){
+    const p = pts[i];
+    let dx, dz;
+    if (i === 0) { dx = pts[1][0]-p[0]; dz = pts[1][1]-p[1]; }
+    else if (i === pts.length-1) { dx = p[0]-pts[i-1][0]; dz = p[1]-pts[i-1][1]; }
+    else { dx = pts[i+1][0]-pts[i-1][0]; dz = pts[i+1][1]-pts[i-1][1]; }
+    const len = Math.hypot(dx,dz) || 1;
+    const px = -dz/len, pz = dx/len;
+    positions.push(p[0]+px*width/2, y, p[1]+pz*width/2);
+    positions.push(p[0]-px*width/2, y, p[1]-pz*width/2);
+  }
+  const indices = [];
+  for (let i=0;i<pts.length-1;i++){
+    const a=i*2, b=i*2+1, c=i*2+2, d=i*2+3;
+    indices.push(a,b,c, b,d,c);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions,3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function mergeGeometries(geos) {
+  geos = geos.filter(Boolean);
+  if (!geos.length) return null;
+  let totalPos = 0, totalIdx = 0;
+  for (const g of geos) { totalPos += g.attributes.position.count; totalIdx += g.index.count; }
+  const position = new Float32Array(totalPos*3);
+  const normal = new Float32Array(totalPos*3);
+  const index = (totalPos > 65535) ? new Uint32Array(totalIdx) : new Uint16Array(totalIdx);
+  let posOff = 0, idxOff = 0, vertOff = 0;
+  for (const g of geos) {
+    if (!g.attributes.normal) g.computeVertexNormals();
+    position.set(g.attributes.position.array, posOff*3);
+    normal.set(g.attributes.normal.array, posOff*3);
+    const idxArr = g.index.array;
+    for (let i=0;i<idxArr.length;i++) index[idxOff+i] = idxArr[i] + vertOff;
+    posOff += g.attributes.position.count;
+    idxOff += idxArr.length;
+    vertOff += g.attributes.position.count;
+  }
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute('position', new THREE.BufferAttribute(position,3));
+  merged.setAttribute('normal', new THREE.BufferAttribute(normal,3));
+  merged.setIndex(new THREE.BufferAttribute(index,1));
+  return merged;
+}
+
+/* ============================= AUDIO (fully synthesized — no audio files, no licensing concerns) ============================= */
+
+const Audio_ = (() => {
+  let ctx = null, master, musicGain, sfxGain, noiseBuffer;
+  let muted = false, musicOn = true;
+  let nextLoopStart = 0;
+  const loops = {}; // named continuous voices: engine hum, swing whoosh
+
+  function ensureCtx(){
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = 0.85; master.connect(ctx.destination);
+    musicGain = ctx.createGain(); musicGain.gain.value = 0.3; musicGain.connect(master);
+    sfxGain = ctx.createGain(); sfxGain.gain.value = 0.65; sfxGain.connect(master);
+
+    const len = ctx.sampleRate * 1.0;
+    noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i=0;i<len;i++) data[i] = Math.random()*2-1;
+
+    nextLoopStart = ctx.currentTime + 0.05;
+    scheduleChordLoop(nextLoopStart);
+    nextLoopStart += 16;
+    setInterval(() => {
+      if (!ctx) return;
+      if (musicOn && ctx.currentTime > nextLoopStart - 3) {
+        scheduleChordLoop(nextLoopStart);
+        nextLoopStart += 16;
+      }
+    }, 1000);
+  }
+
+  function tone({freq, endFreq, duration=0.2, type='sine', peak=0.3, when=0, dest=sfxGain, attack=0.01}){
+    const t0 = ctx.currentTime + when;
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq), t0+duration);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(peak, t0+attack);
+    g.gain.exponentialRampToValueAtTime(0.001, t0+duration);
+    osc.connect(g); g.connect(dest);
+    osc.start(t0); osc.stop(t0+duration+0.02);
+    return { osc, g };
+  }
+
+  function noiseBurst({duration=0.2, filterFreq=800, filterType='lowpass', peak=0.3, when=0, dest=sfxGain}){
+    const t0 = ctx.currentTime + when;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const filt = ctx.createBiquadFilter();
+    filt.type = filterType; filt.frequency.value = filterFreq;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(peak, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0+duration);
+    src.connect(filt); filt.connect(g); g.connect(dest);
+    src.start(t0); src.stop(t0+duration+0.02);
+  }
+
+  /* ---- background music: a soft looping chord pad + sparse pluck arpeggio ---- */
+  const CHORDS = [
+    [220.00, 261.63, 329.63],  // Am
+    [174.61, 220.00, 261.63],  // F
+    [261.63, 329.63, 392.00],  // C
+    [196.00, 246.94, 293.66],  // G
+  ];
+  function scheduleChordLoop(startTime){
+    const chordDur = 4;
+    CHORDS.forEach((chord, ci) => {
+      const t = startTime + ci*chordDur;
+      chord.forEach(freq => {
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        const filt = ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value = 1100;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.05, t+1.2);
+        g.gain.linearRampToValueAtTime(0.05, t+chordDur-1.2);
+        g.gain.linearRampToValueAtTime(0, t+chordDur);
+        osc.connect(filt); filt.connect(g); g.connect(musicGain);
+        osc.start(t); osc.stop(t+chordDur+0.05);
+      });
+      // soft bass note, one octave down from the root
+      const bass = ctx.createOscillator(); bass.type='sine'; bass.frequency.value = chord[0]/2;
+      const bg = ctx.createGain();
+      bg.gain.setValueAtTime(0,t); bg.gain.linearRampToValueAtTime(0.09, t+0.3); bg.gain.linearRampToValueAtTime(0.09, t+chordDur-0.5); bg.gain.linearRampToValueAtTime(0,t+chordDur);
+      bass.connect(bg); bg.connect(musicGain);
+      bass.start(t); bass.stop(t+chordDur+0.05);
+      // sparse plucked arpeggio for movement
+      for (let s=0; s<4; s++){
+        if (Math.random() < 0.35) continue;
+        const note = chord[(s+ci)%chord.length]*2;
+        const pt = t + s*(chordDur/4) + (Math.random()*0.15);
+        const posc = ctx.createOscillator(); posc.type='triangle'; posc.frequency.value = note;
+        const pg = ctx.createGain();
+        pg.gain.setValueAtTime(0, pt);
+        pg.gain.linearRampToValueAtTime(0.06, pt+0.02);
+        pg.gain.exponentialRampToValueAtTime(0.001, pt+0.9);
+        posc.connect(pg); pg.connect(musicGain);
+        posc.start(pt); posc.stop(pt+1);
+      }
+    });
+  }
+
+  function fadeStop(node, gainNode, delayMs=250){
+    try {
+      gainNode.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
+      setTimeout(() => { try { node.stop(); node.disconnect(); } catch(e){} }, delayMs);
+    } catch(e){}
+  }
+
+  return {
+    init(){ ensureCtx(); },
+    resume(){ if (ctx && ctx.state==='suspended') ctx.resume(); },
+    toggleMute(){
+      muted = !muted;
+      if (master) master.gain.setTargetAtTime(muted ? 0 : 0.85, ctx.currentTime, 0.05);
+      return muted;
+    },
+    isMuted(){ return muted; },
+
+    webShoot(){ if(!ctx) return; tone({freq:1000, endFreq:280, duration:0.11, type:'square', peak:0.22}); noiseBurst({duration:0.06, filterFreq:2200, peak:0.15}); },
+    jump(){ if(!ctx) return; tone({freq:320, endFreq:640, duration:0.16, type:'sine', peak:0.22}); },
+    boost(){ if(!ctx) return; tone({freq:500, endFreq:900, duration:0.14, type:'triangle', peak:0.2}); },
+    release(){ if(!ctx) return; tone({freq:500, endFreq:220, duration:0.12, type:'sine', peak:0.12}); },
+    land(){ if(!ctx) return; noiseBurst({duration:0.14, filterFreq:180, peak:0.28}); tone({freq:90, duration:0.12, type:'sine', peak:0.2}); },
+    footstep(){ if(!ctx) return; noiseBurst({duration:0.06, filterFreq:900, peak:0.08}); },
+    uiClick(){ if(!ctx) return; tone({freq:700, endFreq:900, duration:0.08, type:'square', peak:0.15}); },
+    discovery(){
+      if(!ctx) return;
+      tone({freq:880, duration:0.6, type:'sine', peak:0.22});
+      tone({freq:1318.5, duration:0.7, type:'sine', peak:0.16, when:0.05});
+    },
+    levelUp(){
+      if(!ctx) return;
+      [523.25, 659.25, 783.99].forEach((f,i)=> tone({freq:f, duration:0.3, type:'triangle', peak:0.22, when:i*0.1}));
+    },
+    superman(){
+      if(!ctx) return;
+      tone({freq:80, endFreq:320, duration:1.1, type:'sawtooth', peak:0.18, attack:0.05});
+      [261.63,329.63,392.00,523.25].forEach(f=> tone({freq:f, duration:1.6, type:'triangle', peak:0.16, attack:0.15}));
+    },
+    carUnlock(){
+      if(!ctx) return;
+      tone({freq:110, endFreq:60, duration:0.5, type:'sawtooth', peak:0.2});
+      [261.63,329.63,392.00,523.25,659.25].forEach((f,i)=> tone({freq:f, duration:0.35, type:'square', peak:0.16, when:i*0.09}));
+    },
+
+    startSwingWhoosh(){
+      if (!ctx || loops.swing) return;
+      const src = ctx.createBufferSource(); src.buffer = noiseBuffer; src.loop = true;
+      const filt = ctx.createBiquadFilter(); filt.type='bandpass'; filt.frequency.value = 500; filt.Q.value = 0.7;
+      const g = ctx.createGain(); g.gain.value = 0;
+      src.connect(filt); filt.connect(g); g.connect(sfxGain);
+      src.start();
+      loops.swing = { src, filt, g };
+    },
+    updateSwingWhoosh(speed){
+      const L = loops.swing; if (!L) return;
+      const t = ctx.currentTime;
+      L.filt.frequency.setTargetAtTime(300 + Math.min(1,speed/30)*900, t, 0.1);
+      L.g.gain.setTargetAtTime(Math.min(0.16, speed/30*0.16), t, 0.15);
+    },
+    stopSwingWhoosh(){
+      const L = loops.swing; if (!L) return;
+      fadeStop(L.src, L.g, 300);
+      delete loops.swing;
+    },
+
+    startEngine(){
+      if (!ctx || loops.engine) return;
+      const osc = ctx.createOscillator(); osc.type='sawtooth'; osc.frequency.value = 65;
+      const filt = ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value = 260;
+      const g = ctx.createGain(); g.gain.value = 0;
+      osc.connect(filt); filt.connect(g); g.connect(sfxGain);
+      osc.start();
+      g.gain.setTargetAtTime(0.13, ctx.currentTime, 0.2);
+      loops.engine = { src: osc, filt, g };
+    },
+    updateEngine(speed){
+      const L = loops.engine; if (!L) return;
+      L.src.frequency.setTargetAtTime(60 + Math.min(1,speed/35)*95, ctx.currentTime, 0.08);
+    },
+    stopEngine(){
+      const L = loops.engine; if (!L) return;
+      fadeStop(L.src, L.g, 300);
+      delete loops.engine;
+    },
+  };
+})();
+
+/* ============================= SUIT TEXTURES ============================= */
+
+function suitTexture(baseColor, lineColor, spacing=20) {
+  return canvasTexture((ctx,w,h) => {
+    ctx.fillStyle = baseColor;
+    ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.55;
+    for (let i=-h;i<w+h;i+=spacing){
+      ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i+h,h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(i,h); ctx.lineTo(i+h,0); ctx.stroke();
+    }
+  }, 256,256);
+}
+const suitRedTex = suitTexture("#c81818", "#1a1a1a", 18);
+const suitBlueTex = suitTexture("#15205c", "#1a1a1a", 18);
+suitRedTex.repeat.set(2,2);
+suitBlueTex.repeat.set(2,2);
+
+/* ============================= GROUND ============================= */
+
+const groundTex = canvasTexture((ctx,w,h) => {
+  // base grass tone
+  ctx.fillStyle = "#5c9048";
+  ctx.fillRect(0,0,w,h);
+  // mottled patches of darker/lighter green for a natural, non-uniform lawn look
+  const shades = ["#527f40","#6aa050","#548845","#5f9a4c"];
+  for (let i=0;i<260;i++){
+    ctx.fillStyle = shades[i % shades.length];
+    ctx.globalAlpha = 0.35;
+    const x = Math.random()*w, y = Math.random()*h, r = 10+Math.random()*28;
+    ctx.beginPath(); ctx.ellipse(x,y,r,r*0.6,Math.random()*Math.PI,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // fine blade-like streaks for texture at close range
+  ctx.strokeStyle = "rgba(30,60,20,0.18)";
+  ctx.lineWidth = 1;
+  for (let i=0;i<900;i++){
+    const x = Math.random()*w, y = Math.random()*h;
+    const len = 3+Math.random()*5;
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+Math.random()*2-1, y-len); ctx.stroke();
+  }
+}, 512,512);
+
+const grassMat = new THREE.MeshStandardMaterial({ color:0x5cb355, roughness:1 });
+
+/* Compute map extents from the data so ground/bounds/fog fit the real area */
+let MIN_X=Infinity, MAX_X=-Infinity, MIN_Z=Infinity, MAX_Z=-Infinity;
+function extend(pts){ for (const p of pts) { if(p[0]<MIN_X)MIN_X=p[0]; if(p[0]>MAX_X)MAX_X=p[0]; if(p[1]<MIN_Z)MIN_Z=p[1]; if(p[1]>MAX_Z)MAX_Z=p[1]; } }
+DATA.buildings.forEach(b=>extend(b.pts));
+DATA.roads.forEach(r=>extend(r.pts));
+DATA.parks.forEach(p=>extend(p.pts));
+DATA.grass.forEach(g=>extend(g.pts));
+extend(DATA.trees);
+extend(DATA.attractions.map(a=>[a.x,a.z]));
+if (DATA.castle) extend(DATA.castle.outer);
+if (!isFinite(MIN_X)) { MIN_X=-500; MAX_X=500; MIN_Z=-500; MAX_Z=500; }
+const MAP_W = (MAX_X-MIN_X) + 160;
+const MAP_D = (MAX_Z-MIN_Z) + 160;
+const MAP_CX = (MIN_X+MAX_X)/2, MAP_CZ = (MIN_Z+MAX_Z)/2;
+const WORLD_HALF_X = MAP_W/2 + 40, WORLD_HALF_Z = MAP_D/2 + 40;
+
+groundTex.repeat.set(MAP_W/8, MAP_D/8);
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(MAP_W, MAP_D),
+  new THREE.MeshStandardMaterial({ map: groundTex, roughness:1 })
+);
+ground.rotation.x = -Math.PI/2;
+ground.position.set(MAP_CX, 0, MAP_CZ);
+ground.receiveShadow = true;
+scene.add(ground);
+
+/* ============================= PARKS (real OSM green spaces) ============================= */
+
+const parkMat = new THREE.MeshStandardMaterial({ color:0x4f9a44, roughness:1 });
+DATA.parks.forEach(p => {
+  const mesh = buildExtrudedPolygon(p.pts, null, 0.15, parkMat);
+  if (mesh) { mesh.receiveShadow = true; scene.add(mesh); }
+});
+
+/* Real OSM grass patches (lawns, pitches, grassland) — brighter green, sits just under parks/roads */
+DATA.grass.forEach(g => {
+  const mesh = buildExtrudedPolygon(g.pts, null, 0.1, grassMat);
+  if (mesh) { mesh.receiveShadow = true; scene.add(mesh); }
+});
+
+/* ============================= ROADS (real OSM street network) ============================= */
+
+{
+  const roadGeos = DATA.roads.map(r => buildRibbonGeometry(r.pts, r.w, 0.2));
+  const merged = mergeGeometries(roadGeos);
+  if (merged) {
+    const mesh = new THREE.Mesh(merged, new THREE.MeshStandardMaterial({ color:0x3a3a3f, roughness:1 }));
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+  }
+}
+
+/* ============================= WATER: Slotssøen, Kolding Å, canals ============================= */
+
+const waterMat = new THREE.MeshStandardMaterial({ color:0x2e6f9e, roughness:0.2, metalness:0.15, transparent:true, opacity:0.9, side:THREE.DoubleSide });
+
+let biggestWater = null, biggestWaterArea = -1;
+DATA.water.forEach(w => {
+  const mesh = buildExtrudedPolygon(w.pts, null, 0.4, waterMat);
+  if (mesh) scene.add(mesh);
+  const { cx, cz, r } = polygonCentroidAndRadius(w.pts);
+  const area = r*r;
+  if (area > biggestWaterArea) { biggestWaterArea = area; biggestWater = { cx, cz, r }; }
+});
+
+{
+  const riverGeos = DATA.rivers.map(rv => buildRibbonGeometry(rv.pts, 9, 0.32));
+  const merged = mergeGeometries(riverGeos);
+  if (merged) {
+    const mesh = new THREE.Mesh(merged, waterMat);
+    scene.add(mesh);
+  }
+}
+
+/* ============================= BUILDINGS (real OSM footprints) ============================= */
+
+const buildings = []; // {x,z,radius,height} for collision + spawn checks
+const buildingMeshes = []; // raycast targets for web-swing, mesh.userData={height,cx,cz}
+
+const wallPalette = ["#c45b3f","#d98a3d","#e0c14c","#e8dcc0","#c98b5e","#f2ede0","#b5442e","#d9b98a"];
+function hashColor(seed) {
+  let h = 0;
+  for (let i=0;i<seed.length;i++) h = (h*31 + seed.charCodeAt(i)) >>> 0;
+  return wallPalette[h % wallPalette.length];
+}
+const buildingMatCache = {};
+function buildingMaterial(colorHex) {
+  if (!buildingMatCache[colorHex]) {
+    buildingMatCache[colorHex] = new THREE.MeshStandardMaterial({ color: colorHex, roughness:0.85, side:THREE.DoubleSide });
+  }
+  return buildingMatCache[colorHex];
+}
+
+const churchMat = new THREE.MeshStandardMaterial({ color:0x9a8f7e, roughness:0.9, side:THREE.DoubleSide });
+const townhallMat = new THREE.MeshStandardMaterial({ color:0xb5442e, roughness:0.8, side:THREE.DoubleSide });
+const castleMat = new THREE.MeshStandardMaterial({ color:0x8a7460, roughness:0.95, side:THREE.DoubleSide });
+
+const buildingGroup = new THREE.Group();
+scene.add(buildingGroup);
+
+DATA.buildings.forEach((b, i) => {
+  if (b.pts.length < 3) return;
+  let mat;
+  if (b.name.includes("Kirke")) mat = churchMat;
+  else if (b.name.includes("Rådhus")) mat = townhallMat;
+  else if (b.col) mat = buildingMaterial(b.col);
+  else mat = buildingMaterial(hashColor(b.name || ("b"+i+b.h)));
+
+  const mesh = buildExtrudedPolygon(b.pts, null, b.h, mat);
+  if (!mesh) return;
+  buildingGroup.add(mesh);
+
+  const { cx, cz, r } = polygonCentroidAndRadius(b.pts);
+  mesh.userData = { height: b.h, cx, cz, name: b.name };
+  buildings.push({ x:cx, z:cz, radius:r, height:b.h });
+  buildingMeshes.push(mesh);
+});
+
+/* Koldinghus castle: real footprint with its courtyard as a hole */
+let castleInfo = null;
+if (DATA.castle) {
+  const mesh = buildExtrudedPolygon(DATA.castle.outer, DATA.castle.inner, DATA.castle.h, castleMat);
+  if (mesh) {
+    buildingGroup.add(mesh);
+    const { cx, cz, r } = polygonCentroidAndRadius(DATA.castle.outer);
+    mesh.userData = { height: DATA.castle.h, cx, cz, name: DATA.castle.name };
+    buildings.push({ x:cx, z:cz, radius:r, height:DATA.castle.h });
+    buildingMeshes.push(mesh);
+    castleInfo = { cx, cz, r };
+  }
+}
+
+/* ============================= LANDMARK LABELS ============================= */
+
+const labelGroup = new THREE.Group();
+scene.add(labelGroup);
+
+/* Every label tracks its own world x/z + a reveal distance; update() toggles visibility by
+   distance to the player each frame, so building/attraction names only show up close, while
+   the big landmarks (castle, lake) stay visible as far-off orientation aids. */
+const labelEntries = [];
+function addLabel(text, color, scale, x, y, z, revealDist) {
+  const sprite = makeSprite(text, color, scale);
+  sprite.position.set(x, y, z);
+  sprite.visible = false;
+  labelGroup.add(sprite);
+  labelEntries.push({ sprite, x, z, revealDist });
+}
+
+if (castleInfo) addLabel("Koldinghus", "#ffd8a8", 1.3, castleInfo.cx, DATA.castle.h + 14, castleInfo.cz, 260);
+if (biggestWater) addLabel("Slotssøen", "#bfe6ff", 1.2, biggestWater.cx, 12, biggestWater.cz, 220);
+if (DATA.rivers.length) {
+  const mid = DATA.rivers[Math.floor(DATA.rivers.length/2)].pts;
+  const p = mid[Math.floor(mid.length/2)];
+  addLabel("Kolding Å", "#bfe6ff", 1.0, p[0], 9, p[1], 180);
+}
+const namedSeen = new Set();
+DATA.buildings.forEach(b => {
+  if (!b.name || namedSeen.has(b.name)) return;
+  namedSeen.add(b.name);
+  const { cx, cz } = polygonCentroidAndRadius(b.pts);
+  addLabel(b.name, "#ffffff", 0.85, cx, b.h + 8, cz, 65);
+});
+
+/* ============================= TREES ============================= */
+
+function tooCloseToBuilding(x,z,margin=3){
+  for (const b of buildings) { if (Math.hypot(x-b.x, z-b.z) < b.radius+margin) return true; }
+  return false;
+}
+function tooCloseToWater(x,z,margin=4){
+  for (const w of DATA.water) {
+    const { cx, cz, r } = polygonCentroidAndRadius(w.pts);
+    if (Math.hypot(x-cx, z-cz) < r+margin) return true;
+  }
+  return false;
+}
+
+/* ============================= SKYSCRAPERS (fictional — added purely for dramatic swinging/flying) ============================= */
+
+const windowTex = canvasTexture((ctx,w,h) => {
+  ctx.fillStyle = "#26364a";
+  ctx.fillRect(0,0,w,h);
+  const cols=8, rows=14;
+  for (let r=0;r<rows;r++){
+    for (let c=0;c<cols;c++){
+      const lit = Math.random() < 0.35;
+      ctx.fillStyle = lit ? "rgba(255,224,140,0.9)" : "rgba(160,190,220,0.35)";
+      ctx.fillRect(c*(w/cols)+4, r*(h/rows)+4, w/cols-8, h/rows-8);
+    }
+  }
+}, 128,256);
+windowTex.repeat.set(1,1);
+
+const skyscraperNames = ["Kolding Spir","Himmeltårnet","Nordlys Tower","Stormtårnet","Zenith Spir","Kongetårnet","Åtårnet","Solglimt Tower"];
+const SKYSCRAPER_COUNT = 8;
+let skyPlaced = 0, skyAttempts = 0;
+const skyPositions = [];
+while (skyPlaced < SKYSCRAPER_COUNT && skyAttempts < 4000) {
+  skyAttempts++;
+  const x = MAP_CX + (Math.random()-0.5)*MAP_W*0.75;
+  const z = MAP_CZ + (Math.random()-0.5)*MAP_D*0.75;
+  if (tooCloseToBuilding(x,z,26) || tooCloseToWater(x,z,20)) continue;
+  if (skyPositions.some(p => Math.hypot(x-p.x, z-p.z) < 140)) continue;
+
+  const w = 20 + Math.random()*10;
+  const d = 20 + Math.random()*10;
+  const h = 130 + Math.random()*95;
+  const baseH = h*0.15;
+
+  const baseGeo = new THREE.BoxGeometry(w*1.25, baseH, d*1.25);
+  const baseMat = new THREE.MeshStandardMaterial({ color:0x3a4048, roughness:0.7 });
+  const base = new THREE.Mesh(baseGeo, baseMat);
+  base.position.set(x, baseH/2, z);
+  base.castShadow = base.receiveShadow = true;
+  buildingGroup.add(base);
+
+  const towerGeo = new THREE.BoxGeometry(w, h-baseH, d);
+  const towerMat = new THREE.MeshStandardMaterial({ map: windowTex, color:0x8fb0d0, roughness:0.25, metalness:0.55 });
+  const tower = new THREE.Mesh(towerGeo, towerMat);
+  tower.position.set(x, baseH + (h-baseH)/2, z);
+  tower.castShadow = tower.receiveShadow = true;
+  buildingGroup.add(tower);
+  tower.userData = { height: h, cx: x, cz: z, name: skyscraperNames[skyPlaced % skyscraperNames.length] };
+  buildingMeshes.push(tower);
+
+  const capGeo = new THREE.ConeGeometry(Math.min(w,d)*0.32, h*0.08, 4);
+  const cap = new THREE.Mesh(capGeo, baseMat);
+  cap.position.set(x, h + h*0.04, z);
+  cap.rotation.y = Math.PI/4;
+  cap.castShadow = true;
+  buildingGroup.add(cap);
+
+  const radius = Math.hypot(w,d)/2;
+  buildings.push({ x, z, radius, height:h });
+  skyPositions.push({ x, z });
+  addLabel(skyscraperNames[skyPlaced % skyscraperNames.length], "#cfe8ff", 1.15, x, h + 16, z, 320);
+  skyPlaced++;
+}
+
+/* Real OSM tree positions (thousands of them) — InstancedMesh keeps this to 2 draw calls total */
+const realTreeCount = DATA.trees.length;
+if (realTreeCount > 0) {
+  const trunkMat = new THREE.MeshStandardMaterial({ color:0x6b4a2f });
+  const leafMat = new THREE.MeshStandardMaterial({ color:0x3f7a3a });
+  const trunkGeo = new THREE.CylinderGeometry(0.5,0.7,4.2,6);
+  const leafGeo = new THREE.SphereGeometry(3.4,7,6);
+  const trunkInst = new THREE.InstancedMesh(trunkGeo, trunkMat, realTreeCount);
+  const leafInst = new THREE.InstancedMesh(leafGeo, leafMat, realTreeCount);
+  trunkInst.castShadow = true;
+  leafInst.castShadow = true;
+  const dummy = new THREE.Object3D();
+  DATA.trees.forEach((t, i) => {
+    const s = 0.75 + Math.random()*0.55;
+    dummy.position.set(t[0], 2.1*s, t[1]);
+    dummy.scale.set(s,s,s);
+    dummy.rotation.y = Math.random()*Math.PI*2;
+    dummy.updateMatrix();
+    trunkInst.setMatrixAt(i, dummy.matrix);
+    dummy.position.set(t[0], 5.0*s, t[1]);
+    dummy.updateMatrix();
+    leafInst.setMatrixAt(i, dummy.matrix);
+  });
+  trunkInst.instanceMatrix.needsUpdate = true;
+  leafInst.instanceMatrix.needsUpdate = true;
+  scene.add(trunkInst, leafInst);
+}
+
+/* ============================= SPIDER-MAN CHARACTER RIG ============================= */
+
+function buildLimbSegment(length, radiusTop, radiusBottom, material) {
+  const pivot = new THREE.Group();
+  const geo = new THREE.CylinderGeometry(radiusTop, radiusBottom, length, 8);
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.position.y = -length/2;
+  mesh.castShadow = true;
+  pivot.add(mesh);
+  const end = new THREE.Object3D();
+  end.position.y = -length;
+  pivot.add(end);
+  return { pivot, end, mesh };
+}
+
+/* Superman-mode materials (smooth, no web pattern) — swapped onto the rig at the milestone level */
+const supermanBlueMat = new THREE.MeshStandardMaterial({ color:0x1a3a8a, roughness:0.35, metalness:0.15 });
+const supermanRedMat = new THREE.MeshStandardMaterial({ color:0xc81818, roughness:0.35, metalness:0.1 });
+function makeEmblemTexture(){
+  return canvasTexture((ctx,w,h) => {
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = "#f2c230";
+    ctx.beginPath();
+    ctx.moveTo(w/2, h*0.05); ctx.lineTo(w*0.85, h*0.35); ctx.lineTo(w*0.72, h*0.95);
+    ctx.lineTo(w/2, h*0.75); ctx.lineTo(w*0.28, h*0.95); ctx.lineTo(w*0.15, h*0.35);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#1a3a8a";
+    ctx.font = "bold 130px Georgia, serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("S", w/2, h*0.48);
+  }, 128,128);
+}
+
+function buildCharacter() {
+  const root = new THREE.Group(); // sits at feet level
+  const redParts = [], blueParts = [];
+
+  const hips = new THREE.Group();
+  hips.position.y = 0.95;
+  root.add(hips);
+
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.55, 4, 8), new THREE.MeshStandardMaterial({ map: suitRedTex, roughness:0.55 }));
+  torso.position.y = 0.55;
+  torso.castShadow = true;
+  hips.add(torso);
+  redParts.push(torso);
+
+  const hipMesh = new THREE.Mesh(new THREE.SphereGeometry(0.3,10,8), new THREE.MeshStandardMaterial({ map: suitBlueTex, roughness:0.55 }));
+  hipMesh.scale.set(1,0.6,0.9);
+  hipMesh.castShadow = true;
+  hips.add(hipMesh);
+  blueParts.push(hipMesh);
+
+  const headGroup = new THREE.Group();
+  headGroup.position.y = 1.15;
+  hips.add(headGroup);
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.28,14,12), new THREE.MeshStandardMaterial({ map: suitRedTex, roughness:0.5 }));
+  headMesh.castShadow = true;
+  headGroup.add(headMesh);
+  redParts.push(headMesh);
+  const lensGeo = new THREE.SphereGeometry(0.1,10,10);
+  const lensMat = new THREE.MeshStandardMaterial({ color:0xffffff, emissive:0x333333, roughness:0.3 });
+  const lensOutlineMat = new THREE.MeshStandardMaterial({ color:0x0a0a0a, roughness:0.6 });
+  [-1,1].forEach(side=>{
+    const outline = new THREE.Mesh(lensGeo, lensOutlineMat);
+    outline.scale.set(1.35,1.1,0.9);
+    outline.position.set(0.12*side, 0.04, 0.23);
+    headGroup.add(outline);
+    const lens = new THREE.Mesh(lensGeo, lensMat);
+    lens.scale.set(1,0.82,0.6);
+    lens.position.set(0.12*side, 0.04, 0.255);
+    headGroup.add(lens);
+  });
+
+  function makeArm(side){
+    const shoulder = new THREE.Group();
+    shoulder.position.set(0.36*side, 0.95, 0);
+    hips.add(shoulder);
+    const upper = buildLimbSegment(0.38, 0.11, 0.09, new THREE.MeshStandardMaterial({ map: suitRedTex, roughness:0.55 }));
+    shoulder.add(upper.pivot);
+    redParts.push(upper.mesh);
+    const fore = buildLimbSegment(0.36, 0.085, 0.07, new THREE.MeshStandardMaterial({ map: suitBlueTex, roughness:0.55 }));
+    upper.end.add(fore.pivot);
+    blueParts.push(fore.mesh);
+    return { shoulder, upperPivot: upper.pivot, forePivot: fore.pivot, hand: fore.end };
+  }
+  function makeLeg(side){
+    const hip = new THREE.Group();
+    hip.position.set(0.16*side, 0.35, 0);
+    hips.add(hip);
+    const thigh = buildLimbSegment(0.42, 0.14, 0.12, new THREE.MeshStandardMaterial({ map: suitBlueTex, roughness:0.55 }));
+    hip.add(thigh.pivot);
+    blueParts.push(thigh.mesh);
+    const shin = buildLimbSegment(0.4, 0.11, 0.08, new THREE.MeshStandardMaterial({ map: suitBlueTex, roughness:0.55 }));
+    thigh.end.add(shin.pivot);
+    blueParts.push(shin.mesh);
+    return { hip, thighPivot: thigh.pivot, shinPivot: shin.pivot, foot: shin.end };
+  }
+
+  const armL = makeArm(-1);
+  const armR = makeArm(1);
+  const legL = makeLeg(-1);
+  const legR = makeLeg(1);
+
+  /* Cape + chest emblem — built now, hidden until the Superman transformation unlocks */
+  const cape = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.55, 0.85, 4, 6),
+    new THREE.MeshStandardMaterial({ color:0xa01818, roughness:0.6, side:THREE.DoubleSide })
+  );
+  cape.position.set(0, 0.75, -0.2);
+  cape.rotation.x = 0.25;
+  cape.castShadow = true;
+  cape.visible = false;
+  hips.add(cape);
+
+  const emblem = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.22,0.22),
+    new THREE.MeshStandardMaterial({ map: makeEmblemTexture(), transparent:true, roughness:0.5 })
+  );
+  emblem.position.set(0, 0.08, 0.335); // relative to torso's own center, not the hips — sits on the chest
+  emblem.visible = false;
+  torso.add(emblem);
+
+  scene.add(root);
+  return { root, hips, torso, headGroup, armL, armR, legL, legR, redParts, blueParts, cape, emblem, isSuperman:false };
+}
+
+function transformToSuperman(character){
+  if (character.isSuperman) return;
+  character.isSuperman = true;
+  character.redParts.forEach(m => m.material = supermanRedMat);
+  character.blueParts.forEach(m => m.material = supermanBlueMat);
+  character.cape.visible = true;
+  character.emblem.visible = true;
+}
+
+const character = buildCharacter();
+
+/* ============================= FLYING CAR (unlocked at level 20) ============================= */
+
+function buildCar(){
+  const root = new THREE.Group();
+
+  const bodyMat = new THREE.MeshStandardMaterial({ color:0xd42020, roughness:0.35, metalness:0.4 });
+  const glassMat = new THREE.MeshStandardMaterial({ color:0x9fd6ff, roughness:0.1, metalness:0.2, transparent:true, opacity:0.6 });
+  const trimMat = new THREE.MeshStandardMaterial({ color:0x222222, roughness:0.5, metalness:0.6 });
+  const glowMat = new THREE.MeshStandardMaterial({ color:0x4fd8ff, emissive:0x4fd8ff, emissiveIntensity:1.4, transparent:true, opacity:0.85 });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.6, 4.2), bodyMat);
+  body.position.y = 0.55;
+  body.castShadow = true;
+  root.add(body);
+
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.95, 0.9, 4), bodyMat);
+  nose.rotation.x = Math.PI/2;
+  nose.rotation.y = Math.PI/4;
+  nose.position.set(0, 0.55, -2.45);
+  nose.castShadow = true;
+  root.add(nose);
+
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.55, 2.0), glassMat);
+  cabin.position.set(0, 1.05, -0.2);
+  cabin.castShadow = true;
+  root.add(cabin);
+
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.5, 1.1), trimMat);
+  fin.position.set(0, 1.0, 1.9);
+  root.add(fin);
+
+  [-1,1].forEach(side => {
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.12, 1.6), trimMat);
+    wing.position.set(1.25*side, 0.4, 1.0);
+    wing.castShadow = true;
+    root.add(wing);
+    const thruster = new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.28,0.5,10), trimMat);
+    thruster.rotation.z = Math.PI/2;
+    thruster.position.set(1.5*side, 0.3, 1.6);
+    root.add(thruster);
+    const glow = new THREE.Mesh(new THREE.CircleGeometry(0.24,12), glowMat);
+    glow.rotation.x = Math.PI/2;
+    glow.position.set(1.5*side, 0.3, 1.87);
+    root.add(glow);
+  });
+
+  const underGlow = new THREE.Mesh(new THREE.CircleGeometry(1.3,16), glowMat);
+  underGlow.rotation.x = -Math.PI/2;
+  underGlow.position.set(0, 0.18, 0);
+  root.add(underGlow);
+
+  // web muzzle points, mounted near the nose so webs visibly fire from the front of the car
+  const gunL = new THREE.Object3D(); gunL.position.set(-0.55, 0.65, -2.05); root.add(gunL);
+  const gunR = new THREE.Object3D(); gunR.position.set(0.55, 0.65, -2.05); root.add(gunR);
+
+  root.visible = false;
+  scene.add(root);
+  return { root, underGlow, gunL, gunR };
+}
+const car = buildCar();
+
+/* web lines from each hand to the anchor */
+function makeWebLine(){
+  const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+  const mat = new THREE.LineBasicMaterial({ color:0xffffff, transparent:true, opacity:0.85 });
+  const line = new THREE.Line(geo, mat);
+  line.visible = false;
+  line.frustumCulled = false;
+  scene.add(line);
+  return line;
+}
+const webLineL = makeWebLine();
+const webLineR = makeWebLine();
+
+/* ============================= PLAYER STATE ============================= */
+
+const PLAYER_RADIUS = 1.0;
+function findSafeSpawn(prefX, prefZ){
+  for (let ring=0; ring<40; ring++){
+    const radius = ring*4;
+    const steps = Math.max(1, ring*6);
+    for (let s=0;s<steps;s++){
+      const ang = (s/steps)*Math.PI*2;
+      const x = prefX + Math.cos(ang)*radius;
+      const z = prefZ + Math.sin(ang)*radius;
+      if (!tooCloseToBuilding(x,z,3.5) && !tooCloseToWater(x,z,5)) return { x, z };
+    }
+  }
+  return { x: prefX, z: prefZ };
+}
+// Prefer spawning near Akseltorv (the main square), just west of the Rådhus
+const spawn = findSafeSpawn(-38, 68);
+
+const player = {
+  pos: new THREE.Vector3(spawn.x, 1.8, spawn.z),
+  vel: new THREE.Vector3(0,0,0),
+  yaw: 2.6,
+  pitch: -0.12,
+  grounded: true,
+  swinging: false,
+  anchor: null,
+  ropeLength: 0,
+  webHeld: false,      // true while the fire button is physically held down
+  webInitialDir: null, // horizontal direction from anchor to player at the moment of firing — used to detect "swung past it"
+  xp: 0,
+  level: 1,
+  isSuperman: false,
+  hasCar: false,
+  driving: false,
+  carYaw: 0,
+};
+const discoveredAttractions = new Set();
+const CAR_LEVEL = 20;
+const CAR_RADIUS = 2.4;
+
+/* Snap the camera to its chase position immediately — otherwise a THREE.PerspectiveCamera
+   starts at world origin (0,0,0), which sits inside a downtown building here, and the
+   per-frame lerp in update() would spend the first second flying in from inside that mesh. */
+{
+  const initFwd = new THREE.Vector3(Math.sin(player.yaw)*Math.cos(player.pitch), Math.sin(player.pitch), Math.cos(player.yaw)*Math.cos(player.pitch));
+  const initOffset = new THREE.Vector3(
+    -Math.sin(player.yaw)*Math.cos(player.pitch)*8.5,
+    3.0 - Math.sin(player.pitch)*8.5*0.5,
+    -Math.cos(player.yaw)*Math.cos(player.pitch)*8.5
+  );
+  camera.position.copy(player.pos).add(initOffset);
+  camera.lookAt(player.pos.clone().add(new THREE.Vector3(0,1.6,0)).add(initFwd.multiplyScalar(6)));
+  character.root.position.set(player.pos.x, player.pos.y-1.8, player.pos.z);
+  character.root.rotation.y = player.yaw;
+}
+
+/* ============================= INPUT ============================= */
+
+const keys = {};
+let pointerLocked = false;
+const pausedScreen = document.getElementById('paused');
+const muteIconEl = document.getElementById('muteIcon');
+muteIconEl.addEventListener('click', () => {
+  Audio_.init();
+  const nowMuted = Audio_.toggleMute();
+  muteIconEl.textContent = nowMuted ? '🔇' : '🔊';
+});
+
+function lockPointer(){ renderer.domElement.requestPointerLock(); }
+startBtn.addEventListener('click', () => { Audio_.init(); Audio_.uiClick(); startScreen.style.display = 'none'; lockPointer(); });
+document.addEventListener('pointerlockchange', () => {
+  pointerLocked = document.pointerLockElement === renderer.domElement;
+  pausedScreen.style.display = pointerLocked ? 'none' : (startScreen.style.display==='none' ? 'flex' : 'none');
+  document.getElementById('crosshair').classList.toggle('locked', pointerLocked);
+});
+pausedScreen.addEventListener('click', () => { Audio_.resume(); lockPointer(); });
+document.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+  if (e.code === 'Space') { e.preventDefault(); onJumpOrRelease(); }
+  if (e.code === 'KeyC') toggleCar();
+  if (e.code === 'KeyM') {
+    const nowMuted = Audio_.toggleMute();
+    muteIconEl.textContent = nowMuted ? '🔇' : '🔊';
+  }
+  if (e.code === 'KeyP') gainXp(xpToNextLevel(player.level) - player.xp); // undocumented — instant level-up
+});
+document.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+document.addEventListener('mousemove', (e) => {
+  if (!pointerLocked) return;
+  player.yaw -= e.movementX * 0.0022;
+  player.pitch -= e.movementY * 0.0022;
+  player.pitch = Math.max(-1.2, Math.min(1.0, player.pitch));
+});
+
+renderer.domElement.addEventListener('mousedown', (e) => {
+  if (!pointerLocked) return;
+  if (e.button === 0) { shootWeb(); player.webHeld = true; }
+  if (e.button === 2) releaseWeb();
+});
+document.addEventListener('mouseup', (e) => {
+  if (e.button === 0) player.webHeld = false;
+});
+renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
+
+/* ============================= WEB MECHANICS (raycaster-based) ============================= */
+
+const GRAVITY = 32;
+const RUN_SPEED = 14;
+const MAX_ROPE = 170;
+const MIN_ROPE = 8;
+const MAX_WEB_DIST = 240;
+const REEL_SPEED = 95;   // how fast Shift shortens the rope — climbing assist
+const REEL_PULL = 65;    // direct pull-toward-anchor velocity while reeling in
+const LET_OUT_SPEED = 55;
+let lastWebTime = -10;
+
+const raycaster = new THREE.Raycaster();
+raycaster.far = MAX_WEB_DIST;
+
+function forwardVector(){
+  return new THREE.Vector3(Math.sin(player.yaw), 0, Math.cos(player.yaw));
+}
+function rightVector(){
+  return new THREE.Vector3(Math.sin(player.yaw+Math.PI/2), 0, Math.cos(player.yaw+Math.PI/2));
+}
+function lookVector(){
+  const cy = Math.cos(player.pitch), sy = Math.sin(player.pitch);
+  return new THREE.Vector3(Math.sin(player.yaw)*cy, sy, Math.cos(player.yaw)*cy).normalize();
+}
+
+/* aim assist: try the exact crosshair ray, then a small spiral of nearby directions */
+const AIM_ASSIST_OFFSETS = [[0,0],[0.03,0],[-0.03,0],[0,0.03],[0,-0.03],[0.05,0.05],[-0.05,0.05],[0.05,-0.05],[-0.05,-0.05]];
+
+function raycastForTarget(){
+  const camDir = new THREE.Vector3();
+  camera.getWorldDirection(camDir);
+  const right = new THREE.Vector3().crossVectors(camDir, camera.up).normalize();
+  const up = new THREE.Vector3().crossVectors(right, camDir).normalize();
+
+  for (const [dx,dy] of AIM_ASSIST_OFFSETS) {
+    const dir = camDir.clone().addScaledVector(right,dx).addScaledVector(up,dy).normalize();
+    raycaster.set(camera.position, dir);
+    const hits = raycaster.intersectObjects(buildingMeshes, false);
+    if (hits.length) return hits[0];
+  }
+  return null;
+}
+
+function shootWeb(){
+  const now = performance.now()/1000;
+  if (now - lastWebTime < 0.22) return;
+  const hit = raycastForTarget();
+  if (!hit) return;
+  lastWebTime = now;
+  const meta = hit.object.userData;
+  const anchorY = Math.max(hit.point.y + 2, Math.min(meta.height, player.pos.y + 60));
+  player.anchor = new THREE.Vector3(hit.point.x, anchorY, hit.point.z);
+  player.ropeLength = Math.min(MAX_ROPE, Math.max(MIN_ROPE, player.pos.distanceTo(player.anchor)));
+  player.swinging = true;
+  player.grounded = false;
+
+  // remember which horizontal side of the anchor we started on, so a quick tap can
+  // auto-release once the swing carries us past it to the other side
+  const offX = player.pos.x - player.anchor.x, offZ = player.pos.z - player.anchor.z;
+  const offLen = Math.hypot(offX, offZ);
+  player.webInitialDir = offLen > 0.5 ? { x: offX/offLen, z: offZ/offLen } : null;
+  Audio_.webShoot();
+}
+
+function releaseWeb(){
+  if (player.swinging) Audio_.release();
+  player.swinging = false;
+  player.anchor = null;
+  player.webInitialDir = null;
+  webLineL.visible = webLineR.visible = false;
+}
+
+function onJumpOrRelease(){
+  if (player.driving) return; // Space is the car's thruster while driving, handled continuously in update()
+  // Space always jumps/boosts — it never lets go of the web. Right Click is the only manual release.
+  if (player.grounded) {
+    player.vel.y = 11.5;
+    player.grounded = false;
+    Audio_.jump();
+  } else if (player.swinging) {
+    player.vel.y += 7; // extra lift mid-swing, makes gaining height while hooked much easier
+    Audio_.boost();
+  }
+}
+
+function toggleCar(){
+  if (!player.hasCar) return;
+  if (player.driving) {
+    // exit: step out next to where the car is parked, keep its momentum
+    if (player.swinging) releaseWeb();
+    player.driving = false;
+    character.root.visible = true;
+    player.pos.x += 2.2; player.pos.z += 0.5;
+    player.grounded = false;
+    Audio_.stopEngine();
+    showToast("Stepped out of the car — press C to get back in", null, 2000);
+  } else {
+    // summon + enter: warp the car to the player, hand off velocity so it feels continuous
+    if (player.swinging) releaseWeb();
+    player.driving = true;
+    player.carYaw = player.yaw;
+    car.root.visible = true;
+    character.root.visible = false;
+    player.grounded = false;
+    Audio_.startEngine();
+    showToast("🚗 Flying car engaged — WASD to steer, Space to climb", null, 2200);
+  }
+}
+
+/* live crosshair feedback: is there a valid web target right now? */
+const crosshairEl = document.getElementById('crosshair');
+function updateCrosshair(){
+  const camDir = new THREE.Vector3();
+  camera.getWorldDirection(camDir);
+  raycaster.set(camera.position, camDir);
+  const hits = raycaster.intersectObjects(buildingMeshes, false);
+  crosshairEl.classList.toggle('target', hits.length > 0);
+}
+
+/* ============================= LANDMARK PROXIMITY ============================= */
+
+const landmarks = [];
+if (castleInfo) landmarks.push({ name:"Koldinghus Castle", x:castleInfo.cx, z:castleInfo.cz, r:90 });
+if (biggestWater) landmarks.push({ name:"Slotssøen", x:biggestWater.cx, z:biggestWater.cz, r:Math.max(80,biggestWater.r*0.8) });
+namedSeen.clear();
+DATA.buildings.forEach(b=>{
+  if (!b.name || namedSeen.has(b.name)) return;
+  namedSeen.add(b.name);
+  const { cx, cz } = polygonCentroidAndRadius(b.pts);
+  landmarks.push({ name:b.name, x:cx, z:cz, r:55 });
+});
+
+/* ============================= ATTRACTIONS (real OSM tourism/historic/leisure points) ============================= */
+
+const attractionColors = {
+  artwork:"#e8c34a", memorial:"#b0b0b0", tomb:"#9a9a9a", museum:"#4ac9c9", gallery:"#e07fc0",
+  theatre:"#9a4ae0", cinema:"#e04a4a", hotel:"#4a90e0", guest_house:"#4a90e0", hostel:"#4a90e0",
+  park:"#5aa83f", garden:"#5aa83f", stadium:"#7fcf5a", sports_centre:"#7fcf5a",
+  castle:"#8a7460", attraction:"#e8a23f", information:"#7fb0e0", picnic_site:"#5aa83f",
+  railway_car:"#cccccc", mall:"#e0904a", yes:"#cccccc"
+};
+const attractionGroup = new THREE.Group();
+scene.add(attractionGroup);
+const attractionPoleGeo = new THREE.CylinderGeometry(0.15,0.15,5,6);
+const attractionPoleMat = new THREE.MeshStandardMaterial({ color:0x555555 });
+const attractionMarkerGeo = new THREE.SphereGeometry(0.6,10,10);
+const attractionMatCache = {};
+DATA.attractions.forEach(a => {
+  if (namedSeen.has(a.name)) return;
+  namedSeen.add(a.name);
+  const colorHex = attractionColors[a.cat] || "#e8a23f";
+  if (!attractionMatCache[colorHex]) {
+    attractionMatCache[colorHex] = new THREE.MeshStandardMaterial({ color:colorHex, emissive:colorHex, emissiveIntensity:0.35 });
+  }
+  const pole = new THREE.Mesh(attractionPoleGeo, attractionPoleMat);
+  pole.position.set(a.x, 2.5, a.z);
+  pole.castShadow = true;
+  const marker = new THREE.Mesh(attractionMarkerGeo, attractionMatCache[colorHex]);
+  marker.position.set(a.x, 5.2, a.z);
+  attractionGroup.add(pole, marker);
+
+  addLabel(a.name, "#ffffff", 0.75, a.x, 6.6, a.z, 60);
+
+  landmarks.push({ name:a.name, x:a.x, z:a.z, r:32 });
+});
+
+const banner = document.getElementById('landmark-banner');
+let currentLandmark = null;
+function updateLandmarkBanner(){
+  let found = null;
+  for (const lm of landmarks) {
+    if (Math.hypot(player.pos.x-lm.x, player.pos.z-lm.z) < lm.r) { found = lm.name; break; }
+  }
+  if (found !== currentLandmark) {
+    currentLandmark = found;
+    if (found) { banner.textContent = found; banner.classList.add('show'); }
+    else banner.classList.remove('show');
+  }
+}
+
+function updateLabelVisibility(){
+  for (const e of labelEntries) {
+    e.sprite.visible = Math.hypot(player.pos.x-e.x, player.pos.z-e.z) < e.revealDist;
+  }
+}
+
+/* ============================= PROGRESSION: XP, LEVELS, SUPERMAN ============================= */
+
+const XP_PER_SWING_METER = 0.16;
+const ATTRACTION_DISCOVERY_XP = 80;
+const SUPERMAN_LEVEL = 10;
+function xpToNextLevel(level){ return 120 + (level-1)*45; }
+
+const toastsEl = document.getElementById('toasts');
+function showToast(text, cssClass, duration=2600){
+  const el = document.createElement('div');
+  el.className = 'toast' + (cssClass ? ' '+cssClass : '');
+  el.textContent = text;
+  toastsEl.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => el.remove(), 400);
+  }, duration);
+}
+
+const lvlLabelEl = document.getElementById('lvlLabel');
+const xpNumEl = document.getElementById('xpNum');
+const xpFillEl = document.getElementById('xpFill');
+const xpBoxEl = document.getElementById('xpbox');
+function updateXpHud(){
+  lvlLabelEl.textContent = "Level " + player.level;
+  const need = xpToNextLevel(player.level);
+  xpNumEl.textContent = Math.floor(player.xp) + " / " + need + " XP";
+  xpFillEl.style.width = Math.min(100, (player.xp/need)*100) + "%";
+  xpBoxEl.classList.toggle('superman', player.isSuperman);
+}
+
+function gainXp(amount, reason){
+  player.xp += amount;
+  let leveled = false;
+  while (player.xp >= xpToNextLevel(player.level)) {
+    player.xp -= xpToNextLevel(player.level);
+    player.level++;
+    leveled = true;
+    if (player.level === SUPERMAN_LEVEL && !player.isSuperman) {
+      player.isSuperman = true;
+      transformToSuperman(character);
+      showToast("⭐ SUPER LEVEL REACHED — YOU ARE NOW SUPERMAN! ⭐", "superman", 4200);
+      Audio_.superman();
+    } else if (player.level === CAR_LEVEL && !player.hasCar) {
+      player.hasCar = true;
+      showToast("🚗 LEVEL 20 — A FLYING CAR IS YOURS! Press C to call it! 🚗", "superman", 4200);
+      Audio_.carUnlock();
+    } else {
+      showToast("LEVEL UP! Now level " + player.level, "levelup", 2200);
+      Audio_.levelUp();
+    }
+  }
+  updateXpHud();
+}
+
+function checkAttractionDiscovery(){
+  for (const a of DATA.attractions) {
+    if (discoveredAttractions.has(a.name)) continue;
+    if (Math.hypot(player.pos.x-a.x, player.pos.z-a.z) < 30) {
+      discoveredAttractions.add(a.name);
+      gainXp(ATTRACTION_DISCOVERY_XP);
+      showToast("🆕 Discovered " + a.name + "! +" + ATTRACTION_DISCOVERY_XP + " XP");
+      Audio_.discovery();
+    }
+  }
+}
+
+/* ============================= COLLISION (ground running) ============================= */
+
+function resolveBuildingCollision(pos, radius=PLAYER_RADIUS){
+  for (const b of buildings) {
+    const dx = pos.x - b.x, dz = pos.z - b.z;
+    const dist = Math.hypot(dx,dz);
+    const minDist = b.radius + radius;
+    if (dist < minDist && pos.y < b.height + 1.0) {
+      const push = (minDist - dist) || 0.01;
+      const nx = dx/(dist||1), nz = dz/(dist||1);
+      pos.x += nx*push;
+      pos.z += nz*push;
+    }
+  }
+}
+
+/* ============================= CHARACTER POSE ============================= */
+
+const _tmpAnchorLocal = new THREE.Vector3();
+function poseCharacter(dt, speed){
+  const t = performance.now()*0.001;
+  const c = character;
+
+  if (player.swinging && player.anchor) {
+    _tmpAnchorLocal.copy(player.anchor).sub(player.root ? player.root.position : c.root.position);
+    const localYaw = -c.root.rotation.y;
+    const lx = _tmpAnchorLocal.x*Math.cos(localYaw) - _tmpAnchorLocal.z*Math.sin(localYaw);
+    const armAngle = Math.atan2(-_tmpAnchorLocal.y, Math.abs(lx)+2) ;
+    c.armL.shoulder.rotation.x = -1.3 + armAngle*0.3;
+    c.armR.shoulder.rotation.x = -1.3 + armAngle*0.3;
+    c.armL.shoulder.rotation.z = 0.35;
+    c.armR.shoulder.rotation.z = -0.35;
+    c.armL.upperPivot.rotation.x = -0.3;
+    c.armR.upperPivot.rotation.x = -0.3;
+    c.legL.hip.rotation.x = 0.5 + Math.sin(t*3)*0.08;
+    c.legR.hip.rotation.x = 0.5 - Math.sin(t*3)*0.08;
+    c.legL.thighPivot.rotation.x = 0.5;
+    c.legR.thighPivot.rotation.x = 0.5;
+    c.hips.rotation.x = 0.25;
+  } else if (!player.grounded) {
+    c.armL.shoulder.rotation.x = -0.2; c.armR.shoulder.rotation.x = -0.2;
+    c.armL.shoulder.rotation.z = 0.9; c.armR.shoulder.rotation.z = -0.9;
+    c.armL.upperPivot.rotation.x = -0.2; c.armR.upperPivot.rotation.x = -0.2;
+    c.legL.hip.rotation.x = 0.15; c.legR.hip.rotation.x = -0.1;
+    c.legL.thighPivot.rotation.x = 0.3; c.legR.thighPivot.rotation.x = 0.3;
+    c.hips.rotation.x = 0;
+  } else if (speed > 0.6) {
+    const phase = t*8*Math.min(1.6, speed/6);
+    c.armL.shoulder.rotation.x = Math.sin(phase)*0.7;
+    c.armR.shoulder.rotation.x = -Math.sin(phase)*0.7;
+    c.armL.shoulder.rotation.z = 0.1; c.armR.shoulder.rotation.z = -0.1;
+    c.armL.upperPivot.rotation.x = 0;
+    c.armR.upperPivot.rotation.x = 0;
+    c.legL.hip.rotation.x = -Math.sin(phase)*0.8;
+    c.legR.hip.rotation.x = Math.sin(phase)*0.8;
+    c.legL.thighPivot.rotation.x = Math.max(0, Math.sin(phase+0.6))*0.9;
+    c.legR.thighPivot.rotation.x = Math.max(0, Math.sin(phase-2.5))*0.9;
+    c.hips.rotation.x = 0.08;
+  } else {
+    c.armL.shoulder.rotation.x *= 0.85; c.armR.shoulder.rotation.x *= 0.85;
+    c.armL.shoulder.rotation.z *= 0.85; c.armR.shoulder.rotation.z *= 0.85;
+    c.armL.upperPivot.rotation.x *= 0.85; c.armR.upperPivot.rotation.x *= 0.85;
+    c.legL.hip.rotation.x *= 0.85; c.legR.hip.rotation.x *= 0.85;
+    c.legL.thighPivot.rotation.x *= 0.85; c.legR.thighPivot.rotation.x *= 0.85;
+    c.hips.rotation.x *= 0.85;
+  }
+}
+
+/* ============================= MAIN LOOP ============================= */
+
+const clock = new THREE.Clock();
+const spdEl = document.getElementById('spd');
+const stateEl = document.getElementById('state');
+const compassEl = document.getElementById('compass');
+
+let footstepTimer = 0;
+function update(dt){
+  dt = Math.min(dt, 1/30);
+
+  const wasGrounded = player.grounded;
+
+  const fwd = forwardVector();
+  const right = rightVector();
+  const camFwd = lookVector();
+  const gravity = player.isSuperman ? GRAVITY*0.55 : GRAVITY; // Superman falls slower — floatier jumps and swings
+
+  if (player.driving) {
+    // FLYING CAR — its own steering scheme: A/D turn the car, W/S thrust along its facing, Space climbs
+    const turnSpeed = 1.7;
+    if (keys['KeyA']) player.carYaw += turnSpeed*dt;
+    if (keys['KeyD']) player.carYaw -= turnSpeed*dt;
+    const carFwd = new THREE.Vector3(Math.sin(player.carYaw), 0, Math.cos(player.carYaw));
+    const thrust = (keys['KeyW']?1:0) - (keys['KeyS']?1:0);
+    player.vel.addScaledVector(carFwd, thrust*38*dt);
+    if (keys['Space']) player.vel.y += 34*dt;
+    player.vel.y -= 11*dt; // gentle hover-craft sink when not climbing
+    player.vel.multiplyScalar(Math.max(0, 1 - 1.1*dt)); // drag so it settles at a top speed and coasts to a stop
+
+    // the car's webs work too — a tap grapples through and auto-releases past the anchor,
+    // holding the fire button keeps it attached and pulls the car in hard
+    if (player.swinging && player.anchor) {
+      const pulling = player.webHeld;
+      const toAnchor = new THREE.Vector3().subVectors(player.anchor, player.pos).normalize();
+      player.vel.addScaledVector(toAnchor, (pulling ? 70 : 34)*dt);
+      if (!pulling && player.webInitialDir) {
+        const curX = player.pos.x - player.anchor.x, curZ = player.pos.z - player.anchor.z;
+        const dot = curX*player.webInitialDir.x + curZ*player.webInitialDir.z;
+        if (dot < -1.5) releaseWeb();
+      }
+    }
+
+    player.pos.addScaledVector(player.vel, dt);
+    resolveBuildingCollision(player.pos, CAR_RADIUS);
+    if (player.pos.y <= 1.8) { player.pos.y = 1.8; player.vel.y = Math.max(0, player.vel.y); player.grounded = true; }
+    else player.grounded = false;
+    gainXp(player.vel.length()*dt*XP_PER_SWING_METER*0.5);
+
+  } else if (player.isSuperman && keys['KeyF']) {
+    // FLIGHT — Superman's own movement mode, overrides swinging/running while held
+    if (player.swinging) releaseWeb();
+    player.vel.addScaledVector(camFwd, 55*dt);
+    player.vel.y += 9*dt;
+    const maxFlightSpeed = 62;
+    if (player.vel.length() > maxFlightSpeed) player.vel.setLength(maxFlightSpeed);
+    player.pos.addScaledVector(player.vel, dt);
+    resolveBuildingCollision(player.pos);
+    if (player.pos.y <= 1.8) { player.pos.y = 1.8; player.vel.y = 0; player.grounded = true; }
+    else player.grounded = false;
+    gainXp(player.vel.length()*dt*XP_PER_SWING_METER*0.6);
+
+  } else if (player.swinging && player.anchor && !player.grounded) {
+    // airborne + tethered: full pendulum physics
+    // Holding the fire button, holding Space, or holding Shift all reel you toward the anchor —
+    // a quick tap of the fire button does none of this and just lets the swing carry you through.
+    const reeling = player.webHeld || keys['Space'] || keys['ShiftLeft'] || keys['ShiftRight'];
+    if (reeling) {
+      player.ropeLength = Math.max(MIN_ROPE, player.ropeLength - REEL_SPEED*dt);
+      const toAnchor = new THREE.Vector3().subVectors(player.anchor, player.pos).normalize();
+      player.vel.addScaledVector(toAnchor, REEL_PULL*dt);
+    }
+    if (keys['ControlLeft'] || keys['ControlRight']) player.ropeLength = Math.min(MAX_ROPE, player.ropeLength + LET_OUT_SPEED*dt);
+
+    player.vel.y -= gravity*dt;
+
+    const inputDir = new THREE.Vector3();
+    if (keys['KeyW']) inputDir.add(camFwd.clone().setY(0).normalize());
+    if (keys['KeyS']) inputDir.add(camFwd.clone().setY(0).normalize().negate());
+    if (keys['KeyA']) inputDir.add(right.clone());
+    if (keys['KeyD']) inputDir.add(right.clone().negate());
+    if (inputDir.lengthSq() > 0) {
+      inputDir.normalize();
+      player.vel.addScaledVector(inputDir, 26*dt);
+    }
+
+    player.pos.addScaledVector(player.vel, dt);
+    gainXp(player.vel.length()*dt*XP_PER_SWING_METER);
+
+    const diff = new THREE.Vector3().subVectors(player.pos, player.anchor);
+    const dist = diff.length();
+    if (dist > player.ropeLength) {
+      diff.multiplyScalar(player.ropeLength/dist);
+      player.pos.copy(player.anchor).add(diff);
+      const radial = diff.clone().normalize();
+      const vRadial = player.vel.dot(radial);
+      if (vRadial > 0) player.vel.addScaledVector(radial, -vRadial);
+    }
+
+    // a quick tap (not held) auto-releases once the swing has carried you past the anchor's far side
+    if (!reeling && player.webInitialDir) {
+      const curX = player.pos.x - player.anchor.x, curZ = player.pos.z - player.anchor.z;
+      const dot = curX*player.webInitialDir.x + curZ*player.webInitialDir.z;
+      if (dot < -1.5) { releaseWeb(); }
+    }
+
+    // touching down no longer drops the web — it just switches to grounded-while-tethered movement
+    if (player.swinging && player.pos.y < 1.8) { player.pos.y = 1.8; player.vel.y = 0; player.grounded = true; }
+
+  } else {
+    const moveDir = new THREE.Vector3();
+    if (keys['KeyW']) moveDir.add(fwd);
+    if (keys['KeyS']) moveDir.add(fwd.clone().negate());
+    if (keys['KeyA']) moveDir.add(right);
+    if (keys['KeyD']) moveDir.add(right.clone().negate());
+
+    if (player.grounded) {
+      if (moveDir.lengthSq() > 0) {
+        moveDir.normalize();
+        player.vel.x = moveDir.x*RUN_SPEED;
+        player.vel.z = moveDir.z*RUN_SPEED;
+      } else {
+        player.vel.x *= 0.8; player.vel.z *= 0.8;
+      }
+    } else {
+      if (moveDir.lengthSq() > 0) {
+        moveDir.normalize();
+        player.vel.x += moveDir.x*18*dt;
+        player.vel.z += moveDir.z*18*dt;
+      }
+      player.vel.y -= gravity*dt;
+    }
+
+    player.pos.addScaledVector(player.vel, dt);
+    resolveBuildingCollision(player.pos);
+
+    // still tethered while grounded (e.g. just landed) — keep you on a leash around the anchor
+    if (player.swinging && player.anchor) {
+      const anchorHeight = player.anchor.y - 1.8;
+      const groundLeash = Math.sqrt(Math.max(0, player.ropeLength*player.ropeLength - anchorHeight*anchorHeight));
+      const dx = player.pos.x - player.anchor.x, dz = player.pos.z - player.anchor.z;
+      const d = Math.hypot(dx,dz);
+      if (d > groundLeash && d > 0.001) {
+        const k = groundLeash/d;
+        player.pos.x = player.anchor.x + dx*k;
+        player.pos.z = player.anchor.z + dz*k;
+        player.vel.x *= 0.3; player.vel.z *= 0.3;
+      }
+    }
+
+    if (player.pos.y <= 1.8) {
+      player.pos.y = 1.8;
+      player.vel.y = 0;
+      player.grounded = true;
+    } else {
+      player.grounded = false;
+    }
+  }
+
+  player.pos.x = Math.max(MAP_CX-WORLD_HALF_X, Math.min(MAP_CX+WORLD_HALF_X, player.pos.x));
+  player.pos.z = Math.max(MAP_CZ-WORLD_HALF_Z, Math.min(MAP_CZ+WORLD_HALF_Z, player.pos.z));
+
+  const horizVel = new THREE.Vector2(player.vel.x, player.vel.z);
+  const speed = horizVel.length();
+
+  const isSwingingNow = player.swinging && player.anchor && !player.grounded;
+  if (isSwingingNow) { Audio_.startSwingWhoosh(); Audio_.updateSwingWhoosh(player.vel.length()); }
+  else Audio_.stopSwingWhoosh();
+  if (player.driving) Audio_.updateEngine(player.vel.length());
+  if (!wasGrounded && player.grounded && !player.driving) Audio_.land();
+  if (player.grounded && !player.driving && !player.swinging && speed > 3) {
+    footstepTimer -= dt;
+    if (footstepTimer <= 0) { Audio_.footstep(); footstepTimer = Math.max(0.18, 0.5 - speed*0.015); }
+  } else {
+    footstepTimer = 0;
+  }
+
+  if (player.driving) {
+    car.root.position.set(player.pos.x, player.pos.y-1.8, player.pos.z);
+    car.root.rotation.y = player.carYaw + Math.PI; // model's nose faces local -Z, so flip to match carFwd's convention
+  } else {
+    character.root.position.set(player.pos.x, player.pos.y-1.8, player.pos.z);
+    if (speed > 0.5) {
+      const targetYaw = Math.atan2(player.vel.x, player.vel.z);
+      let d = targetYaw - character.root.rotation.y;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      character.root.rotation.y += d * Math.min(1, 10*dt);
+    }
+    poseCharacter(dt, speed);
+  }
+
+  // While driving, the chase camera follows the car's own heading (carYaw) rather than free
+  // mouse-look — otherwise A/D steering feels inconsistent depending on where the mouse happens
+  // to be pointed, since the camera would stay fixed on the old look direction as the car turns.
+  const chaseYaw = player.driving ? player.carYaw : player.yaw;
+  const camDist = player.driving ? 13 : (player.swinging ? 11 : 8.5);
+  const camHeight = player.driving ? 4.5 : (player.swinging ? 3.5 : 3.0);
+  const camOffset = new THREE.Vector3(
+    -Math.sin(chaseYaw)*Math.cos(player.pitch)*camDist,
+    camHeight - Math.sin(player.pitch)*camDist*0.5,
+    -Math.cos(chaseYaw)*Math.cos(player.pitch)*camDist
+  );
+  const desiredCamPos = player.pos.clone().add(camOffset);
+  camera.position.lerp(desiredCamPos, Math.min(1, 8*dt));
+  const chaseFwd = player.driving
+    ? new THREE.Vector3(Math.sin(chaseYaw)*Math.cos(player.pitch), Math.sin(player.pitch), Math.cos(chaseYaw)*Math.cos(player.pitch))
+    : camFwd;
+  const lookTarget = player.pos.clone().add(new THREE.Vector3(0,1.6,0)).add(chaseFwd.clone().multiplyScalar(6));
+  camera.lookAt(lookTarget);
+
+  if (player.swinging && player.anchor) {
+    const handL = new THREE.Vector3(), handR = new THREE.Vector3();
+    if (player.driving) {
+      car.gunL.getWorldPosition(handL);
+      car.gunR.getWorldPosition(handR);
+    } else {
+      character.armL.hand.getWorldPosition(handL);
+      character.armR.hand.getWorldPosition(handR);
+    }
+    webLineL.geometry.setFromPoints([handL, player.anchor]);
+    webLineR.geometry.setFromPoints([handR, player.anchor]);
+    webLineL.visible = webLineR.visible = true;
+  } else {
+    webLineL.visible = webLineR.visible = false;
+  }
+
+  updateCrosshair();
+
+  const speedKmh = Math.round(speed*3.6 + Math.abs(player.vel.y)*1.2);
+  spdEl.textContent = speedKmh;
+  stateEl.textContent = player.driving ? "Driving" : (player.swinging ? "Swinging" : (player.grounded ? "Running" : (player.isSuperman && keys['KeyF'] ? "Flying" : "Falling")));
+  const dirs = ["N","NE","E","SE","S","SW","W","NW"];
+  const idx = Math.round(((player.yaw%(Math.PI*2))+Math.PI*2)%(Math.PI*2) / (Math.PI/4)) % 8;
+  compassEl.textContent = "Heading: " + dirs[idx];
+
+  updateLandmarkBanner();
+  updateLabelVisibility();
+  checkAttractionDiscovery();
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  if (pointerLocked) update(dt);
+  renderer.render(scene, camera);
+}
+animate();
+updateXpHud();
+
+window.__game = { scene, camera, buildings, buildingMeshes, player, character, car, DATA, update, shootWeb, releaseWeb, onJumpOrRelease, toggleCar, keys, setLocked:(v)=>{pointerLocked=v;}, gainXp, checkAttractionDiscovery, transformToSuperman, discoveredAttractions, Audio_ };
+loadStatus.textContent = `Loaded ${DATA.buildings.length} real buildings, ${DATA.roads.length} street segments, ${DATA.trees.length} real trees, ${DATA.parks.length} parks, ${DATA.grass.length} grass areas, and ${DATA.attractions.length} real landmarks from OpenStreetMap.`;
+</script>
+</body>
+</html>

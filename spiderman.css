@@ -36,10 +36,10 @@ a {
 
 .web-corner {
   position: fixed;
-  width: 260px;
-  height: 260px;
+  width: 320px;
+  height: 320px;
   pointer-events: none;
-  opacity: 0.25;
+  opacity: 0.32;
   z-index: 0;
   background-repeat: no-repeat;
   background-image: repeating-conic-gradient(
@@ -64,6 +64,36 @@ a {
   top: 0;
   right: 0;
   transform: scaleX(-1);
+}
+
+.web-corner--bl {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+
+.web-corner--br {
+  bottom: 0;
+  right: 0;
+  transform: scale(-1, -1);
+}
+
+.web-strands {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.6) 0px 1px,
+      transparent 1px 90px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.6) 0px 1px,
+      transparent 1px 90px
+    );
 }
 
 .sm-nav {
@@ -124,6 +154,12 @@ a {
   font-size: 1.05rem;
   max-width: 52ch;
   margin: 0 auto;
+}
+
+.sm-subtitle--accent {
+  color: var(--sm-blue-light);
+  font-weight: 600;
+  margin-top: 0.75rem;
 }
 
 .sm-cta {
@@ -237,6 +273,24 @@ a {
   margin: 0 auto 1.5rem;
 }
 
+.sm-download__note {
+  margin-top: 1.25rem !important;
+  color: var(--sm-blue-light) !important;
+  font-size: 0.9rem;
+}
+
+.sm-download__note code {
+  font-family: var(--font-mono);
+  background: var(--sm-bg-alt);
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+}
+
+#installBtn {
+  appearance: none;
+  cursor: pointer;
+}
+
 .sm-footer {
   position: relative;
   z-index: 1;
@@ -251,7 +305,8 @@ a {
 }
 
 @media (max-width: 640px) {
-  .web-corner {
+  .web-corner,
+  .web-strands {
     display: none;
   }
 }
