@@ -142,6 +142,11 @@ a {
   }
 }
 
+.hanging-spider--fixed {
+  position: fixed;
+  left: 10%;
+}
+
 .web-swinger {
   position: absolute;
   top: 0;
