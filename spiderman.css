@@ -273,22 +273,11 @@ a {
   margin: 0 auto 1.5rem;
 }
 
-.sm-download__note {
-  margin-top: 1.25rem !important;
-  color: var(--sm-blue-light) !important;
-  font-size: 0.9rem;
-}
-
-.sm-download__note code {
+.sm-download p code {
   font-family: var(--font-mono);
   background: var(--sm-bg-alt);
   padding: 0.1rem 0.4rem;
   border-radius: 4px;
-}
-
-#installBtn {
-  appearance: none;
-  cursor: pointer;
 }
 
 .sm-footer {
