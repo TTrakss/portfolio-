@@ -132,11 +132,14 @@ const PROJECTS = {
         {
           title: "Skitse",
           image: "images/projects/kolding-skitse.png",
+          description:
+            "Jeg valgte lilla, fordi det er min mors yndlingsfarve. På skitsen ses også Spider-Man, der skyder web, ligesom i spillet.",
         },
         {
           title: "Officiel invitation",
           image: "images/projects/kolding-invitation.png",
-          description: "Denne invitation er til mine forældre, så de kan komme til åbent hus på fredag.",
+          description:
+            "Invitationen er til mine forældre, så de kan komme til åbent hus på fredag. Bilen, Clash Royale og Spider-Man, der spiller skak, er noget, min far godt kan lide. Den lilla baggrund og hendes kat i Spider-Man-kostume er noget, min mor kan lide.",
         },
       ],
     },
