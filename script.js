@@ -136,6 +136,7 @@ const PROJECTS = {
         {
           title: "Officiel invitation",
           image: "images/projects/kolding-invitation.png",
+          description: "Denne invitation er til mine forældre, så de kan komme til åbent hus på fredag.",
         },
       ],
     },
@@ -302,6 +303,13 @@ if (drawer && subjectPage) {
     const heading = document.createElement("h4");
     heading.textContent = item.title;
     card.appendChild(heading);
+
+    if (item.description) {
+      const desc = document.createElement("p");
+      desc.className = "drawer-item__description";
+      desc.textContent = item.description;
+      card.appendChild(desc);
+    }
 
     if (item.pdf) {
       const link = document.createElement("a");
