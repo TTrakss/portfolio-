@@ -1157,9 +1157,15 @@ main {
 
 .subject-page__content {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   align-items: start;
   gap: 1.5rem;
+}
+
+@media (max-width: 640px) {
+  .subject-page__content {
+    grid-template-columns: 1fr;
+  }
 }
 
 .subject-page__content .drawer-item {

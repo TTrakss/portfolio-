@@ -131,6 +131,7 @@ const PROJECTS = {
         },
         {
           title: "Skitse",
+          image: "images/projects/kolding-skitse.png",
         },
         {
           title: "Officiel invitation",
