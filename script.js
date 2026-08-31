@@ -129,6 +129,13 @@ const PROJECTS = {
           image: "images/projects/kolding-spiderman.png",
           cta: { label: "Få spillet →", href: "spiderman.html" },
         },
+        {
+          title: "Skitse",
+        },
+        {
+          title: "Officiel invitation",
+          image: "images/projects/kolding-invitation.png",
+        },
       ],
     },
   ],
