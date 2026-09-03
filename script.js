@@ -126,7 +126,7 @@ const PROJECTS = {
         },
         {
           title: "Mit projekt om Kolding: et Spider-Man svinge-spil",
-          image: "images/projects/kolding-spiderman.png",
+          image: "images/projects/kolding-spiderman.webp",
           cta: { label: "Få spillet →", href: "spiderman.html" },
         },
         {
