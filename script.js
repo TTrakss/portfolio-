@@ -143,6 +143,11 @@ const PROJECTS = {
         },
       ],
     },
+    {
+      id: "laereplads-vfu",
+      title: "Læreplads søgning +VFU",
+      items: [],
+    },
   ],
   gf2: [],
 };
