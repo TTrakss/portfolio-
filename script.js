@@ -146,7 +146,16 @@ const PROJECTS = {
     {
       id: "laereplads-vfu",
       title: "Læreplads søgning +VFU",
-      items: [],
+      items: [
+        {
+          title: "Ansøgning til greyIT",
+          pdf: "documents/ansogning-greyit.pdf",
+        },
+        {
+          title: "CV 2026",
+          pdf: "documents/cv-2026.pdf",
+        },
+      ],
     },
   ],
   gf2: [],
@@ -320,13 +329,25 @@ if (drawer && subjectPage) {
     }
 
     if (item.pdf) {
+      const linkRow = document.createElement("div");
+      linkRow.className = "drawer-item__pdf-links";
+
       const link = document.createElement("a");
       link.href = item.pdf;
       link.target = "_blank";
       link.rel = "noopener";
       link.className = "drawer-item__pdf-link";
       link.textContent = "Åbn PDF i nyt vindue ↗";
-      card.appendChild(link);
+      linkRow.appendChild(link);
+
+      const downloadLink = document.createElement("a");
+      downloadLink.href = item.pdf;
+      downloadLink.download = "";
+      downloadLink.className = "drawer-item__pdf-link";
+      downloadLink.textContent = "Download PDF ⬇";
+      linkRow.appendChild(downloadLink);
+
+      card.appendChild(linkRow);
     }
 
     if (item.cta) {
