@@ -155,6 +155,36 @@ const PROJECTS = {
           title: "CV 2026",
           pdf: "documents/cv-2026.pdf",
         },
+        {
+          title: "Video-pitch: Storyboard",
+          fullWidth: true,
+          script: [
+            {
+              panel: "1. Intro & Skole",
+              billede: "Nærbillede af dig foran kameraet, gerne med dit setup i baggrunden.",
+              tekst: "\"Hej, jeg hedder Micas! Jeg er 15 år, og jeg elsker at nørde med det visuelle på designuddannelsen på Hansenberg.\"",
+              tid: "10 sek.",
+            },
+            {
+              panel: "2. Kode & Spil",
+              billede: "Skærmoptagelser, der hurtigt klipper mellem en hjemmeside, Roblox Studio og Minecraft.",
+              tekst: "\"Min store passion er tech. Jeg bygger hjemmesider, koder Roblox-spil og udvikler mine egne Minecraft-plugins fra bunden, og jeg elsker at spille computerspil.\"",
+              tid: "12 sek.",
+            },
+            {
+              panel: "3. Mere End Bare At Kigge",
+              billede: "Dig ved tastaturet, der arbejder aktivt. Man ser Claude AI åben på den ene halvdel af din skærm.",
+              tekst: "\"I en normal praktik kigger man ofte bare på. Men fordi jeg er vant til at bruge Claude AI som min makker, kan jeg faktisk arbejde effektivt og løse rigtige opgaver.\"",
+              tid: "15 sek.",
+            },
+            {
+              panel: "4. Klar Til At Bidrage",
+              billede: "Du kigger selvsikkert ind i kameraet. Billedet slutter af med dine kontaktoplysninger på skærmen.",
+              tekst: "\"Jeg leder efter et sted, hvor jeg både kan lære af jer, men også få lov til at bidrage med små design- og kodeopgaver.\"",
+              tid: "13 sek.",
+            },
+          ],
+        },
       ],
     },
   ],
@@ -277,6 +307,9 @@ if (drawer && subjectPage) {
   function renderItem(item) {
     const card = document.createElement("div");
     card.className = "drawer-item";
+    if (item.fullWidth) {
+      card.classList.add("drawer-item--full");
+    }
 
     if (item.video) {
       const video = document.createElement("video");
@@ -313,6 +346,37 @@ if (drawer && subjectPage) {
       });
       img.addEventListener("click", () => openLightbox(item.image, item.title));
       card.appendChild(img);
+    } else if (item.script) {
+      const scrollWrap = document.createElement("div");
+      scrollWrap.className = "drawer-item__table-wrap";
+
+      const table = document.createElement("table");
+      table.className = "drawer-item__table";
+
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      ["Panel", "Billede (Hvad vi ser)", "Tekst (Hvad du siger)", "Tid"].forEach((label) => {
+        const th = document.createElement("th");
+        th.textContent = label;
+        headRow.appendChild(th);
+      });
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      item.script.forEach((row) => {
+        const tr = document.createElement("tr");
+        [row.panel, row.billede, row.tekst, row.tid].forEach((value) => {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+
+      scrollWrap.appendChild(table);
+      card.appendChild(scrollWrap);
     } else {
       card.appendChild(buildPlaceholder());
     }

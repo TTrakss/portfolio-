@@ -1018,6 +1018,45 @@ main {
   font-size: 0.85rem;
 }
 
+.drawer-item--full {
+  grid-column: 1 / -1;
+}
+
+.drawer-item__table-wrap {
+  overflow-x: auto;
+}
+
+.drawer-item__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.drawer-item__table th,
+.drawer-item__table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.drawer-item__table th {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.drawer-item__table td {
+  color: var(--text-muted);
+}
+
+.drawer-item__table td:first-child {
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .drawer-item__placeholder {
   border: 1px dashed var(--border);
   border-radius: 6px;
