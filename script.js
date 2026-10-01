@@ -157,6 +157,11 @@ const PROJECTS = {
         },
       ],
     },
+    {
+      id: "innovation",
+      title: "Innovation",
+      items: [],
+    },
   ],
   gf2: [],
 };
