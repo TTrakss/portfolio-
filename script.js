@@ -160,7 +160,14 @@ const PROJECTS = {
     {
       id: "innovation",
       title: "Innovation",
-      items: [],
+      items: [
+        {
+          title: "The Pisker",
+          image: "images/projects/the-pisker.webp",
+          description:
+            "The Pisker er en produktidé fra innovationsforløbet: et piskeris, hvor riset kan tages af og skiftes ud med et andet, der passer til det, man skal lave. Det gør det også nemmere at gøre rent. Piskeriset kan foldes fra 3D til 2D, så det fylder mindre i køkkenet, og det har tre styrker: Neutral, Medium og Extreme. Prototypen er lavet i modellervoks, og brochuren viser, hvordan produktet kunne præsenteres for kunder.",
+        },
+      ],
     },
   ],
   gf2: [],
