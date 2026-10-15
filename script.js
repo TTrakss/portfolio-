@@ -396,7 +396,7 @@ if (drawer && subjectPage) {
 
       const downloadLink = document.createElement("a");
       downloadLink.href = item.pdf;
-      downloadLink.download = "";
+      downloadLink.download = item.downloadName || item.pdf.split("/").pop();
       downloadLink.className = "drawer-item__pdf-link";
       downloadLink.textContent = "Download PDF ⬇";
       linkRow.appendChild(downloadLink);
