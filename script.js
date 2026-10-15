@@ -169,8 +169,14 @@ const PROJECTS = {
         },
       ],
     },
+    {
+      id: "blokprogrammering",
+      title: "Blokprogrammering",
+      items: [],
+    },
   ],
   gf2: [],
+  fritid: [],
 };
 
 const drawer = document.getElementById("projectDrawer");
