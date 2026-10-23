@@ -171,6 +171,122 @@ if (themeToggle) {
   });
 }
 
+// Background: faint code symbols floating upwards, with a little mouse and scroll parallax
+const bgCanvas = document.getElementById("bgCode");
+
+if (bgCanvas && bgCanvas.getContext) {
+  const ctx = bgCanvas.getContext("2d");
+  const TOKENS = ["{ }", "</>", "=>", "( )", ";", "[ ]", "&&", "//", "0", "1", "const", "let", "if", "for", "++", "!=", "</div>", "git", "npm", "#", "%", "fn()", "true", "null", "<p>", "return"];
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let width = 0;
+  let height = 0;
+  let particles = [];
+  let colors = [];
+  let mouseX = 0;
+  let mouseY = 0;
+  let parallaxX = 0;
+  let parallaxY = 0;
+  let running = false;
+  let lastTime = 0;
+
+  function readColors() {
+    const style = getComputedStyle(document.documentElement);
+    colors = ["--accent", "--pink", "--blue", "--green"].map((name) => style.getPropertyValue(name).trim());
+  }
+
+  function makeParticle(anywhere) {
+    const depth = 0.3 + Math.random() * 0.7; // closer symbols are bigger, faster and stronger
+    return {
+      text: TOKENS[Math.floor(Math.random() * TOKENS.length)],
+      x: Math.random() * width,
+      y: anywhere ? Math.random() * height : height + 30,
+      depth,
+      size: 10 + depth * 10,
+      speed: 6 + depth * 16, // pixels per second
+      sway: Math.random() * Math.PI * 2,
+      alpha: 0.05 + depth * 0.13,
+      color: Math.floor(Math.random() * 4),
+    };
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    bgCanvas.width = width * dpr;
+    bgCanvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.round(Math.min(55, Math.max(18, (width * height) / 22000)));
+    particles = Array.from({ length: count }, () => makeParticle(true));
+  }
+
+  function draw(time) {
+    const dt = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
+    lastTime = time;
+
+    // Ease towards the mouse so the parallax feels smooth
+    parallaxX += (mouseX - parallaxX) * 0.04;
+    parallaxY += (mouseY - parallaxY) * 0.04;
+    const scroll = window.scrollY;
+
+    ctx.clearRect(0, 0, width, height);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    particles.forEach((p, i) => {
+      p.y -= p.speed * dt;
+      p.sway += dt * 0.6;
+      if (p.y < -30) particles[i] = p = makeParticle(false);
+
+      const x = p.x + Math.sin(p.sway) * 12 * p.depth - parallaxX * 18 * p.depth;
+      let y = p.y - parallaxY * 18 * p.depth - scroll * 0.12 * p.depth;
+      y = ((y % (height + 60)) + height + 60) % (height + 60) - 30;
+
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = colors[p.color];
+      ctx.font = "600 " + p.size.toFixed(1) + 'px "JetBrains Mono", "Cascadia Code", Consolas, monospace';
+      ctx.fillText(p.text, x, y);
+    });
+    ctx.globalAlpha = 1;
+
+    if (running) requestAnimationFrame(draw);
+  }
+
+  function start() {
+    if (running || reduceMotion) return;
+    running = true;
+    lastTime = 0;
+    requestAnimationFrame(draw);
+  }
+
+  readColors();
+  resize();
+  if (reduceMotion) draw(0);
+  else start();
+
+  window.addEventListener("resize", () => {
+    resize();
+    if (reduceMotion) draw(0);
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    mouseX = e.clientX / window.innerWidth - 0.5;
+    mouseY = e.clientY / window.innerHeight - 0.5;
+  });
+
+  // Pause while the tab is hidden
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) running = false;
+    else start();
+  });
+
+  // Pick up the new colors when switching light/dark
+  new MutationObserver(() => {
+    readColors();
+    if (reduceMotion) draw(0);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+}
+
 // Every window with the three dots can be dragged around by its title bar.
 // Double click a bar to snap the window back to its place.
 const DRAGGABLE = ".window, .file-card";
@@ -765,11 +881,13 @@ if (drawer && subjectPage) {
       subjectContent.appendChild(empty);
     }
     subjectPage.hidden = false;
+    document.body.classList.add("subject-open");
     window.scrollTo(0, 0);
   }
 
   function closeSubjectPage() {
     subjectPage.hidden = true;
+    document.body.classList.remove("subject-open");
   }
 
   // A few projects pinned on the front page as file windows
