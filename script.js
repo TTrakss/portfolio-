@@ -171,13 +171,33 @@ if (themeToggle) {
   });
 }
 
-// Background: faint code symbols floating upwards, with a little mouse and scroll parallax
+// Background: faint code and shapes floating upwards, with a little mouse and scroll parallax.
+// Things steer around each other so they never overlap.
 const bgCanvas = document.getElementById("bgCode");
 
 if (bgCanvas && bgCanvas.getContext) {
   const ctx = bgCanvas.getContext("2d");
-  const TOKENS = ["{ }", "</>", "=>", "( )", ";", "[ ]", "&&", "//", "0", "1", "const", "let", "if", "for", "++", "!=", "</div>", "git", "npm", "#", "%", "fn()", "true", "null", "<p>", "return"];
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const FONT = '"JetBrains Mono", "Cascadia Code", Consolas, monospace';
+  const GAP = 16; // free space kept around everything
+
+  const TOKENS = ["{ }", "</>", "=>", "( )", ";", "[ ]", "&&", "//", "++", "!=", "===", "#", "%", "fn()", "true", "null", "<p>", "</div>", "const", "let", "if", "for", "return", "git", "npm", "async", "{...}", "$"];
+  const SNIPPETS = ["if (x > 0) {", "return true;", "let i = 0;", 'console.log("hej")', "while (true) {}", "import data", '<div class="app">', "npm run dev", "git push", "x = x + 1;", "for (const p of list)", "function start() {", "SELECT * FROM", 'print("Hello")', "await fetch(url)"];
+  const HEX = ["#b39dfa", "#ff7eb6", "#7ee787", "#79c0ff", "#ffa657", "0xFF", "0x1F", "0b1010"];
+  const SHAPES = ["square", "circle", "triangle", "plus", "hexagon"];
+
+  // Weighted mix of the different kinds of things
+  const KINDS = [
+    ["token", 34],
+    ["snippet", 14],
+    ["binary", 10],
+    ["hex", 8],
+    ["shape", 20],
+    ["window", 9],
+    ["cursor", 5],
+  ];
+  const KIND_TOTAL = KINDS.reduce((sum, k) => sum + k[1], 0);
+
   let width = 0;
   let height = 0;
   let particles = [];
@@ -188,25 +208,88 @@ if (bgCanvas && bgCanvas.getContext) {
   let parallaxY = 0;
   let running = false;
   let lastTime = 0;
+  let lastScroll = window.scrollY;
+
+  function pick(list) {
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function pickKind() {
+    let roll = Math.random() * KIND_TOTAL;
+    for (const [kind, weight] of KINDS) {
+      roll -= weight;
+      if (roll < 0) return kind;
+    }
+    return "token";
+  }
 
   function readColors() {
     const style = getComputedStyle(document.documentElement);
-    colors = ["--accent", "--pink", "--blue", "--green"].map((name) => style.getPropertyValue(name).trim());
+    colors = ["--accent", "--pink", "--blue", "--green", "--orange"].map((name) => style.getPropertyValue(name).trim());
   }
 
-  function makeParticle(anywhere) {
-    const depth = 0.3 + Math.random() * 0.7; // closer symbols are bigger, faster and stronger
-    return {
-      text: TOKENS[Math.floor(Math.random() * TOKENS.length)],
-      x: Math.random() * width,
-      y: anywhere ? Math.random() * height : height + 30,
+  function createParticle() {
+    const depth = 0.3 + Math.random() * 0.7; // closer things are bigger, faster and stronger
+    const p = {
+      kind: pickKind(),
+      x: 0,
+      y: 0,
       depth,
-      size: 10 + depth * 10,
       speed: 6 + depth * 16, // pixels per second
       sway: Math.random() * Math.PI * 2,
-      alpha: 0.05 + depth * 0.13,
-      color: Math.floor(Math.random() * 4),
+      alpha: 0.06 + depth * 0.12,
+      color: Math.floor(Math.random() * colors.length),
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.6,
     };
+
+    if (p.kind === "shape" || p.kind === "window") {
+      p.shape = pick(SHAPES);
+      p.size = p.kind === "window" ? 30 + depth * 26 : 9 + depth * 12;
+      p.w = p.kind === "window" ? p.size : p.size * 1.45;
+      p.h = p.kind === "window" ? p.size * 0.72 : p.size * 1.45;
+      if (p.kind === "window") p.rotSpeed = 0;
+      return p;
+    }
+
+    if (p.kind === "snippet") {
+      p.text = pick(SNIPPETS);
+      p.size = 9 + depth * 4;
+      p.alpha *= 0.8;
+    } else if (p.kind === "binary") {
+      p.text = Array.from({ length: 4 + Math.floor(Math.random() * 5) }, () => (Math.random() < 0.5 ? "0" : "1")).join("");
+      p.size = 9 + depth * 6;
+    } else if (p.kind === "hex") {
+      p.text = pick(HEX);
+      p.size = 9 + depth * 6;
+    } else if (p.kind === "cursor") {
+      p.text = "_";
+      p.size = 14 + depth * 10;
+      p.blink = Math.random() * 2;
+    } else {
+      p.text = pick(TOKENS);
+      p.size = 10 + depth * 10;
+    }
+    ctx.font = "600 " + p.size.toFixed(1) + "px " + FONT;
+    p.w = ctx.measureText(p.text).width;
+    p.h = p.size;
+    return p;
+  }
+
+  function overlapsAny(p, list) {
+    return list.some(
+      (o) => o !== p && Math.abs(o.x - p.x) < (o.w + p.w) / 2 + GAP && Math.abs(o.y - p.y) < (o.h + p.h) / 2 + GAP
+    );
+  }
+
+  // Try a few spots and keep the first free one
+  function place(p, yMin, yMax) {
+    for (let tries = 0; tries < 25; tries++) {
+      p.x = p.w / 2 + Math.random() * Math.max(1, width - p.w);
+      p.y = yMin + Math.random() * (yMax - yMin);
+      if (!overlapsAny(p, particles)) return true;
+    }
+    return false;
   }
 
   function resize() {
@@ -216,8 +299,83 @@ if (bgCanvas && bgCanvas.getContext) {
     bgCanvas.width = width * dpr;
     bgCanvas.height = height * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.round(Math.min(55, Math.max(18, (width * height) / 22000)));
-    particles = Array.from({ length: count }, () => makeParticle(true));
+    const count = Math.round(Math.min(50, Math.max(16, (width * height) / 24000)));
+    particles = [];
+    for (let i = 0; i < count; i++) {
+      const p = createParticle();
+      if (place(p, 0, height)) particles.push(p);
+    }
+  }
+
+  // New things come in from below, or from above when scrolling back up
+  function respawn(i, fromTop) {
+    const p = createParticle();
+    if (fromTop) {
+      if (!place(p, -160, -40)) p.y = -200 - Math.random() * 150;
+    } else if (!place(p, height + 40, height + 160)) {
+      p.y = height + 200 + Math.random() * 150;
+    }
+    particles[i] = p;
+  }
+
+  function drawShape(p, x, y) {
+    const s = p.size;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(p.rot);
+    ctx.strokeStyle = colors[p.color];
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if (p.shape === "square") {
+      ctx.rect(-s / 2, -s / 2, s, s);
+    } else if (p.shape === "circle") {
+      ctx.arc(0, 0, s / 2, 0, Math.PI * 2);
+    } else if (p.shape === "triangle") {
+      ctx.moveTo(0, -s / 2);
+      ctx.lineTo(s / 2, s / 2.4);
+      ctx.lineTo(-s / 2, s / 2.4);
+      ctx.closePath();
+    } else if (p.shape === "plus") {
+      ctx.moveTo(-s / 2, 0);
+      ctx.lineTo(s / 2, 0);
+      ctx.moveTo(0, -s / 2);
+      ctx.lineTo(0, s / 2);
+    } else {
+      for (let k = 0; k < 6; k++) {
+        const a = (Math.PI / 3) * k;
+        ctx[k ? "lineTo" : "moveTo"]((Math.cos(a) * s) / 2, (Math.sin(a) * s) / 2);
+      }
+      ctx.closePath();
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawWindow(p, x, y) {
+    const w = p.w;
+    const h = p.h;
+    const left = x - w / 2;
+    const top = y - h / 2;
+    ctx.strokeStyle = colors[p.color];
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(left, top, w, h, 4);
+    else ctx.rect(left, top, w, h);
+    ctx.moveTo(left, top + h * 0.26);
+    ctx.lineTo(left + w, top + h * 0.26);
+    ctx.stroke();
+    const dot = Math.max(1.4, h * 0.05);
+    ["#ff5f57", "#febc2e", "#28c840"].forEach((c, k) => {
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(left + dot * 3 + k * dot * 3, top + h * 0.13, dot, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    // A few "lines of code" inside the window
+    ctx.fillStyle = colors[p.color];
+    [0.45, 0.62, 0.79].forEach((row, k) => {
+      ctx.fillRect(left + w * 0.12 + (k === 1 ? w * 0.08 : 0), top + h * row, w * (k === 2 ? 0.35 : 0.55), Math.max(1.5, h * 0.05));
+    });
   }
 
   function draw(time) {
@@ -228,24 +386,64 @@ if (bgCanvas && bgCanvas.getContext) {
     parallaxX += (mouseX - parallaxX) * 0.04;
     parallaxY += (mouseY - parallaxY) * 0.04;
     const scroll = window.scrollY;
+    const scrolled = scroll - lastScroll;
+    lastScroll = scroll;
+
+    // Move everything (closer things also move more when scrolling) and work out where it lands on screen
+    particles.forEach((p, i) => {
+      p.y -= p.speed * dt + scrolled * 0.12 * p.depth;
+      p.sway += dt * 0.6;
+      p.rot += p.rotSpeed * dt;
+      if (p.y < -260) respawn(i, false);
+      else if (p.y > height + 380) respawn(i, true);
+    });
+    const screen = particles.map((p) => ({
+      x: p.x + Math.sin(p.sway) * 10 * p.depth - parallaxX * 18 * p.depth,
+      y: p.y - parallaxY * 18 * p.depth,
+    }));
+
+    // Gently push apart anything that is about to overlap
+    const push = Math.min(1, dt * 5);
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const a = particles[i];
+        const b = particles[j];
+        const dx = screen[j].x - screen[i].x;
+        const dy = screen[j].y - screen[i].y;
+        const needX = (a.w + b.w) / 2 + GAP - Math.abs(dx);
+        const needY = (a.h + b.h) / 2 + GAP - Math.abs(dy);
+        if (needX > 0 && needY > 0) {
+          const dir = dx === 0 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(dx);
+          const shift = needX * push * 0.5;
+          a.x -= dir * shift;
+          b.x += dir * shift;
+          screen[i].x -= dir * shift;
+          screen[j].x += dir * shift;
+        }
+      }
+    }
+    particles.forEach((p) => {
+      p.x = Math.min(Math.max(p.x, -p.w / 2), width + p.w / 2);
+    });
 
     ctx.clearRect(0, 0, width, height);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
     particles.forEach((p, i) => {
-      p.y -= p.speed * dt;
-      p.sway += dt * 0.6;
-      if (p.y < -30) particles[i] = p = makeParticle(false);
-
-      const x = p.x + Math.sin(p.sway) * 12 * p.depth - parallaxX * 18 * p.depth;
-      let y = p.y - parallaxY * 18 * p.depth - scroll * 0.12 * p.depth;
-      y = ((y % (height + 60)) + height + 60) % (height + 60) - 30;
-
+      const { x, y } = screen[i];
+      if (y < -60 || y > height + 60) return;
       ctx.globalAlpha = p.alpha;
-      ctx.fillStyle = colors[p.color];
-      ctx.font = "600 " + p.size.toFixed(1) + 'px "JetBrains Mono", "Cascadia Code", Consolas, monospace';
-      ctx.fillText(p.text, x, y);
+      if (p.kind === "shape") {
+        drawShape(p, x, y);
+      } else if (p.kind === "window") {
+        drawWindow(p, x, y);
+      } else {
+        if (p.kind === "cursor" && (time / 1000 + p.blink) % 1.2 > 0.6) return;
+        ctx.fillStyle = colors[p.color];
+        ctx.font = "600 " + p.size.toFixed(1) + "px " + FONT;
+        ctx.fillText(p.text, x, y);
+      }
     });
     ctx.globalAlpha = 1;
 
