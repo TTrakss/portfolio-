@@ -86,7 +86,7 @@ const PROJECTS = {
       title: "Intro",
       items: [
         {
-          title: "Pitch en farve - Royal blå",
+          title: "Pitch en farve: Royal blå",
           video: "videos/royal-blaa.mp4",
           description: "Vi skulle vælge en tilfældig farve og pitche den.",
         },
@@ -94,7 +94,7 @@ const PROJECTS = {
           title: "Plakat fra introugen",
           image: "images/projects/intro-plakat.webp",
           description:
-            "Vi skulle lave en plakat med tre ting: familie, noget der siger noget om én selv, og noget om ens by. Rammen er mine to yndlings-CS2-hold.",
+            "Vi skulle lave en plakat med tre ting: familie, noget der siger noget om én selv, og noget om ens by. Der skulle også være noget lyserødt med. Rammen er mine to yndlingshold i CS2.",
         },
       ],
     },
@@ -111,7 +111,7 @@ const PROJECTS = {
           image: "images/projects/kongelig-affaere-annoteret.png",
           legend: [
             { term: "Rubrik", definition: "Den store, fede hovedoverskrift øverst på artiklen." },
-            { term: "Byline", definition: "Info-linjen med dato, kategori og afsender." },
+            { term: "Byline", definition: "Infolinjen med dato, kategori og afsender." },
             { term: "Overskrift", definition: "Overskriften til et afsnit/underhistorie." },
             { term: "Underrubrik", definition: "Den kursiverede tekst, der uddyber overskriften." },
             { term: "Manchet", definition: "Det indledende afsnit, der opsummerer historien." },
@@ -130,9 +130,10 @@ const PROJECTS = {
         {
           title: "Portrætartikel: Jesper Buch",
           pdf: "documents/portraet-jesper-buch.pdf",
+          downloadName: "Portrætartikel Jesper Buch.pdf",
         },
         {
-          title: "Mit projekt om Kolding: et Spider-Man svinge-spil",
+          title: "Mit projekt om Kolding: et Spiderman svingespil",
           image: "images/projects/kolding-spiderman.webp",
           cta: { label: "Få spillet →", href: "spiderman.html" },
         },
@@ -140,13 +141,13 @@ const PROJECTS = {
           title: "Skitse",
           image: "images/projects/kolding-skitse.png",
           description:
-            "Jeg valgte lilla, fordi det er min mors yndlingsfarve. På skitsen ses også Spider-Man, der skyder web, ligesom i spillet.",
+            "Jeg valgte lilla, fordi det er min mors yndlingsfarve. På skitsen ses også Spiderman, der skyder web, ligesom i spillet.",
         },
         {
           title: "Officiel invitation",
           image: "images/projects/kolding-invitation.png",
           description:
-            "Invitationen er til mine forældre, så de kan komme til åbent hus på fredag. Bilen, Clash Royale og Spider-Man, der spiller skak, er noget, min far godt kan lide. Den lilla baggrund og hendes kat i Spider-Man-kostume er noget, min mor kan lide.",
+            "Invitationen er til mine forældre, så de kan komme til åbent hus på fredag. Bilen, Clash Royale og Spiderman, der spiller skak, er noget, min far godt kan lide. Den lilla baggrund og hendes kat i Spiderman kostume er noget, min mor kan lide.",
         },
       ],
     },
@@ -157,10 +158,12 @@ const PROJECTS = {
         {
           title: "Ansøgning til greyIT",
           pdf: "documents/ansogning-greyit.pdf",
+          downloadName: "Ansøgning til greyIT.pdf",
         },
         {
           title: "CV 2026",
           pdf: "documents/cv-2026.pdf",
+          downloadName: "CV 2026.pdf",
         },
       ],
     },
@@ -193,7 +196,7 @@ const PROJECTS = {
       title: "Blokprogrammering",
       items: [
         {
-          title: "Sanin Benzin (Scratch-spil)",
+          title: "Sanin Benzin (Scratchspil)",
           image: "images/projects/sanin-benzin.png",
           cta: { label: "Spil det på Scratch ↗", href: "https://scratch.mit.edu/projects/1391909730/" },
           description:
@@ -203,7 +206,7 @@ const PROJECTS = {
           title: "Flowchart til Sanin Benzin",
           image: "images/projects/sanin-benzin-flowchart.png",
           description:
-            "Flowchartet passer til Scratch-spillet og viser, hvordan spillet hænger sammen: fra benzinen bliver stjålet, gennem knapperne der teleporterer Sanin tættere på Torbens hule, til bossfighten. Ved hulevagten kan man vælge at slås eller betale med guldmønter, og taber man kampen, starter man forfra.",
+            "Flowchartet passer til Scratchspillet og viser, hvordan spillet hænger sammen: fra benzinen bliver stjålet, gennem knapperne der teleporterer Sanin tættere på Torbens hule, til bossfighten. Ved hulevagten kan man vælge at slås eller betale med guldmønter, og taber man kampen, starter man forfra.",
         },
       ],
     },
