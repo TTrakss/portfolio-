@@ -88,6 +88,7 @@ const PROJECTS = {
         {
           title: "Pitch en farve - Royal blå",
           video: "videos/royal-blaa.mp4",
+          description: "Vi skulle vælge en tilfældig farve og pitche den.",
         },
       ],
     },
@@ -176,6 +177,8 @@ const PROJECTS = {
         {
           title: "Video om arbejdspladskultur",
           video: "videos/arbejdspladskultur.mp4",
+          description:
+            "Vi skulle være én, der filmede, én, der stoppede konflikten, og to, der skulle diskutere noget kontroversielt, så de blev uvenner.",
         },
       ],
     },
@@ -338,6 +341,9 @@ if (drawer && subjectPage) {
       video.src = item.video;
       video.controls = true;
       video.preload = "metadata";
+      video.addEventListener("error", () => {
+        video.replaceWith(buildPlaceholder("Videoen kunne ikke indlæses her. Se den på hjemmesiden."));
+      });
       card.appendChild(video);
     } else if (item.pdf) {
       const wrap = document.createElement("div");
@@ -467,10 +473,13 @@ if (drawer && subjectPage) {
     return card;
   }
 
-  function buildPlaceholder() {
+  function buildPlaceholder(text = "Billedet er endnu ikke lagt op") {
     const div = document.createElement("div");
     div.className = "drawer-item__placeholder";
-    div.innerHTML = PLACEHOLDER_ICON + "<span>Billedet er endnu ikke lagt op</span>";
+    div.innerHTML = PLACEHOLDER_ICON;
+    const span = document.createElement("span");
+    span.textContent = text;
+    div.appendChild(span);
     return div;
   }
 
