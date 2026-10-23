@@ -6,6 +6,16 @@
   <title>Micas Ficarra Dam | Datateknikerelev</title>
   <meta name="description" content="Portfolio for datateknikerelev med speciale i programmering." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236c3fb5'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-weight='700' font-size='38' fill='white'%3EM%3C/text%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem("theme"); } catch (e) {}
+      if (theme !== "dark" && theme !== "light") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -18,7 +28,10 @@
           <li><a href="#projekter">Projekter</a></li>
           <li><a href="#kontakt">Kontakt</a></li>
         </ul>
-        <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="true">🔊 Lyd</button>
+        <div class="nav__toggles">
+          <button type="button" class="nav-toggle" id="soundToggle" aria-pressed="true">🔊</button>
+          <button type="button" class="nav-toggle" id="themeToggle" aria-pressed="false">🌙</button>
+        </div>
       </nav>
     </div>
   </header>
@@ -63,6 +76,7 @@
 
     <section id="projekter" class="section reveal">
       <h2 class="section__title">Projekter</h2>
+      <div class="project-polaroids" id="featuredProjects"></div>
       <div class="projects-cta">
         <p>Det, jeg har lavet i skolen indtil nu, sorteret efter forløb og emne.</p>
         <button type="button" class="btn btn--primary" data-open-drawer>Åbn mine projekter</button>
@@ -74,9 +88,27 @@
       <div class="section__content">
         <p>Vil du i kontakt med mig? Skriv endelig.</p>
         <ul class="contact-list">
-          <li><a href="mailto:micasfdam@gmail.com">micasfdam@gmail.com</a></li>
-          <li><a href="tel:+4560902750">+45 60 90 27 50</a></li>
-          <li class="contact-list__text">Hedevangen 6, 6051 Alminde</li>
+          <li>
+            <a class="contact-card" href="mailto:micasfdam@gmail.com">
+              <span class="contact-card__icon" aria-hidden="true">✉️</span>
+              <span class="contact-card__label">Mail</span>
+              <span class="contact-card__value">micasfdam@gmail.com</span>
+            </a>
+          </li>
+          <li>
+            <a class="contact-card" href="tel:+4560902750">
+              <span class="contact-card__icon" aria-hidden="true">📞</span>
+              <span class="contact-card__label">Telefon</span>
+              <span class="contact-card__value">+45 60 90 27 50</span>
+            </a>
+          </li>
+          <li>
+            <div class="contact-card contact-card--static">
+              <span class="contact-card__icon" aria-hidden="true">📍</span>
+              <span class="contact-card__label">Adresse</span>
+              <span class="contact-card__value">Hedevangen 6, 6051 Alminde</span>
+            </div>
+          </li>
         </ul>
       </div>
     </section>

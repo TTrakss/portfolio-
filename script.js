@@ -18,16 +18,50 @@ const uiSound = (() => {
   window.addEventListener("pointerdown", unlock);
   window.addEventListener("keydown", unlock);
 
-  function blip(type, from, to, volume, length) {
-    if (!enabled || !ctx || ctx.state !== "running") return;
+  function ready() {
+    return enabled && ctx && ctx.state === "running";
+  }
+
+  // A short burst of white noise, reused for every "paper" sound
+  let noiseBuffer = null;
+  function getNoise() {
+    if (!noiseBuffer) {
+      const length = Math.floor(ctx.sampleRate * 0.08);
+      noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    return noiseBuffer;
+  }
+
+  function noiseTick(freq, q, volume, length) {
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    src.buffer = getNoise();
+    filter.type = "bandpass";
+    filter.frequency.value = freq;
+    filter.Q.value = q;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume, t + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(t);
+    src.stop(t + length + 0.01);
+  }
+
+  function tone(from, to, volume, length) {
     const t = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = type;
+    osc.type = "sine";
     osc.frequency.setValueAtTime(from, t);
     osc.frequency.exponentialRampToValueAtTime(to, t + length);
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(volume, t + 0.005);
+    gain.gain.exponentialRampToValueAtTime(volume, t + 0.004);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -43,12 +77,21 @@ const uiSound = (() => {
         localStorage.setItem("sound", value ? "on" : "off");
       } catch (e) {}
     },
-    hover: () => blip("sine", 1300 + Math.random() * 150, 1100, 0.03, 0.06),
-    click: () => blip("triangle", 620, 320, 0.07, 0.09),
+    // Hover: a soft pencil tap on paper
+    hover() {
+      if (!ready()) return;
+      noiseTick(2600 + Math.random() * 600, 1.4, 0.05, 0.025);
+    },
+    // Click: a rounder "tok" with a tiny paper snap on top
+    click() {
+      if (!ready()) return;
+      tone(340, 170, 0.12, 0.09);
+      noiseTick(1800, 0.9, 0.06, 0.03);
+    },
   };
 })();
 
-const HOVER_SOUND_TARGETS = "a, button, .drawer-item img";
+const HOVER_SOUND_TARGETS = "a, button, .drawer-item img, .contact-card";
 let lastHovered = null;
 
 document.addEventListener("pointerover", (e) => {
@@ -66,9 +109,10 @@ const soundToggle = document.getElementById("soundToggle");
 
 function renderSoundToggle() {
   const on = uiSound.isEnabled();
-  soundToggle.textContent = on ? "🔊 Lyd" : "🔇 Lyd";
+  soundToggle.textContent = on ? "🔊" : "🔇";
   soundToggle.setAttribute("aria-pressed", String(on));
   soundToggle.title = on ? "Slå lyd fra" : "Slå lyd til";
+  soundToggle.setAttribute("aria-label", soundToggle.title);
 }
 
 if (soundToggle) {
@@ -76,6 +120,37 @@ if (soundToggle) {
   soundToggle.addEventListener("click", () => {
     uiSound.setEnabled(!uiSound.isEnabled());
     renderSoundToggle();
+  });
+}
+
+// Light/dark mode. The starting theme is set by a small script in <head>
+// so the page never flashes the wrong colors.
+const themeToggle = document.getElementById("themeToggle");
+
+function currentTheme() {
+  return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+}
+
+function renderThemeToggle() {
+  const dark = currentTheme() === "dark";
+  themeToggle.textContent = dark ? "☀️" : "🌙";
+  themeToggle.setAttribute("aria-pressed", String(dark));
+  themeToggle.title = dark ? "Skift til lyst tema" : "Skift til mørkt tema";
+  themeToggle.setAttribute("aria-label", themeToggle.title);
+}
+
+if (themeToggle) {
+  renderThemeToggle();
+  themeToggle.addEventListener("click", () => {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    const root = document.documentElement;
+    root.classList.add("theme-fade");
+    root.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("theme", next);
+    } catch (e) {}
+    renderThemeToggle();
+    setTimeout(() => root.classList.remove("theme-fade"), 400);
   });
 }
 
@@ -568,6 +643,41 @@ if (drawer && subjectPage) {
 
   function closeSubjectPage() {
     subjectPage.hidden = true;
+  }
+
+  // A few projects pinned on the front page as polaroids
+  const FEATURED = [
+    { period: "gf1", subject: "kolding", caption: "Spiderman i Kolding" },
+    { period: "gf1", subject: "blokprogrammering", caption: "Sanin Benzin" },
+    { period: "gf1", subject: "innovation", caption: "The Pisker" },
+    { period: "gf1", subject: "intro", caption: "Introplakat" },
+  ];
+
+  const featuredWrap = document.getElementById("featuredProjects");
+  if (featuredWrap) {
+    FEATURED.forEach((entry) => {
+      const subject = (PROJECTS[entry.period] || []).find((s) => s.id === entry.subject);
+      const cover = subject && subject.items.find((item) => item.image);
+      if (!cover) return;
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "polaroid";
+      card.setAttribute("aria-label", "Åbn " + subject.title);
+
+      const img = document.createElement("img");
+      img.src = cover.image;
+      img.alt = "";
+      img.loading = "lazy";
+      card.appendChild(img);
+
+      const caption = document.createElement("span");
+      caption.className = "polaroid__caption";
+      caption.textContent = entry.caption;
+      card.appendChild(caption);
+
+      card.addEventListener("click", () => openSubjectPage(entry.period, subject));
+      featuredWrap.appendChild(card);
+    });
   }
 
   document.querySelectorAll("[data-open-drawer]").forEach((btn) => {
