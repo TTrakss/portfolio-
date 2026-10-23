@@ -90,6 +90,12 @@ const PROJECTS = {
           video: "videos/royal-blaa.mp4",
           description: "Vi skulle vælge en tilfældig farve og pitche den.",
         },
+        {
+          title: "Plakat fra introugen",
+          image: "images/projects/intro-plakat.webp",
+          description:
+            "Vi skulle lave en plakat med tre ting: familie, noget der siger noget om én selv, og noget om ens by. Rammen er mine to yndlings-CS2-hold.",
+        },
       ],
     },
     {
