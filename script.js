@@ -170,6 +170,11 @@ const PROJECTS = {
       ],
     },
     {
+      id: "arbejdspladskultur",
+      title: "Arbejdspladskultur",
+      items: [],
+    },
+    {
       id: "blokprogrammering",
       title: "Blokprogrammering",
       items: [
