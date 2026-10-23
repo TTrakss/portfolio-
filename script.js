@@ -1,5 +1,21 @@
 document.getElementById("year").textContent = new Date().getFullYear();
 
+// Line icons from Feather (feathericons.com, MIT license)
+function icon(paths) {
+  return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + paths + "</svg>";
+}
+
+const ICONS = {
+  volume: icon('<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'),
+  mute: icon('<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>'),
+  moon: icon('<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'),
+  sun: icon('<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'),
+  zoom: icon('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>'),
+  external: icon('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>'),
+  download: icon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'),
+  arrowRight: icon('<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>'),
+};
+
 // Soft UI sounds. Browsers only allow audio after the first click/keypress,
 // so the context is created lazily on the first user gesture.
 const uiSound = (() => {
@@ -109,7 +125,7 @@ const soundToggle = document.getElementById("soundToggle");
 
 function renderSoundToggle() {
   const on = uiSound.isEnabled();
-  soundToggle.textContent = on ? "🔊" : "🔇";
+  soundToggle.innerHTML = on ? ICONS.volume : ICONS.mute;
   soundToggle.setAttribute("aria-pressed", String(on));
   soundToggle.title = on ? "Slå lyd fra" : "Slå lyd til";
   soundToggle.setAttribute("aria-label", soundToggle.title);
@@ -133,7 +149,7 @@ function currentTheme() {
 
 function renderThemeToggle() {
   const dark = currentTheme() === "dark";
-  themeToggle.textContent = dark ? "☀️" : "🌙";
+  themeToggle.innerHTML = dark ? ICONS.sun : ICONS.moon;
   themeToggle.setAttribute("aria-pressed", String(dark));
   themeToggle.title = dark ? "Skift til lyst tema" : "Skift til mørkt tema";
   themeToggle.setAttribute("aria-label", themeToggle.title);
@@ -244,7 +260,7 @@ const PROJECTS = {
         {
           title: "Mit projekt om Kolding: et Spiderman svingespil",
           image: "images/projects/kolding-spiderman.webp",
-          cta: { label: "Få spillet →", href: "spiderman.html" },
+          cta: { label: "Få spillet", href: "spiderman.html" },
         },
         {
           title: "Skitse",
@@ -307,7 +323,7 @@ const PROJECTS = {
         {
           title: "Sanin Benzin (Scratchspil)",
           image: "images/projects/sanin-benzin.png",
-          cta: { label: "Spil det på Scratch ↗", href: "https://scratch.mit.edu/projects/1391909730/" },
+          cta: { label: "Spil det på Scratch", href: "https://scratch.mit.edu/projects/1391909730/" },
           description:
             "Der var engang en modig helt ved navn Sanin, som boede på sin rumbase. En dag stjal den onde skurk Torben alt rumskibets benzin. Sanin kiggede på regningen og blev meget sur over, at det var over 100 liter benzin med de nye priser! Han vidste, at han måtte rejse ud i det store, mørke rum for at finde benzinen. Sanin fløj ud i den første del af rummet. Her skulle han lede efter en gemt knap, som var gemt i rummet. Da han fandt knappen og trykkede på den, blev han teleporteret tættere på Torbens base. Derefter kom han til det næste sted, hvor han igen skulle finde en skjult knap. Da knappen blev fundet, teleporterede den ham endnu tættere på Torbens base. Til sidst fandt han den sidste hemmelige knap lige uden for Torbens hule. Knappen teleporterede ham direkte ind til hulen, hvor den store bossfight mod Torben ventede. Sanin vandt kampen, fik sin dyrebare benzin tilbage og fløj glad og stolt hjem til rumbasen.",
         },
@@ -441,6 +457,11 @@ if (drawer && subjectPage) {
       text.textContent = subject.title;
       btn.appendChild(text);
 
+      const count = document.createElement("span");
+      count.className = "drawer__subject-count";
+      count.textContent = subject.items.length;
+      btn.appendChild(count);
+
       btn.addEventListener("click", () => openSubjectPage(period, subject));
       li.appendChild(btn);
       listView.appendChild(li);
@@ -477,7 +498,7 @@ if (drawer && subjectPage) {
       overlay.type = "button";
       overlay.className = "drawer-item__pdf-overlay";
       overlay.setAttribute("aria-label", "Forstør " + item.title);
-      overlay.innerHTML = '<span>Klik for at forstørre 🔍</span>';
+      overlay.innerHTML = "<span>" + ICONS.zoom + "Klik for at forstørre</span>";
       overlay.addEventListener("click", () => openPdfLightbox(item.pdf, item.title));
       wrap.appendChild(overlay);
 
@@ -549,14 +570,14 @@ if (drawer && subjectPage) {
       link.target = "_blank";
       link.rel = "noopener";
       link.className = "drawer-item__pdf-link";
-      link.textContent = "Åbn PDF i nyt vindue ↗";
+      link.innerHTML = ICONS.external + "Åbn PDF i nyt vindue";
       linkRow.appendChild(link);
 
       const downloadLink = document.createElement("a");
       downloadLink.href = item.pdf;
       downloadLink.download = item.downloadName || item.pdf.split("/").pop();
       downloadLink.className = "drawer-item__pdf-link";
-      downloadLink.textContent = "Download PDF ⬇";
+      downloadLink.innerHTML = ICONS.download + "Download PDF";
       linkRow.appendChild(downloadLink);
 
       card.appendChild(linkRow);
@@ -571,6 +592,7 @@ if (drawer && subjectPage) {
       }
       cta.className = "drawer-item__cta";
       cta.textContent = item.cta.label;
+      cta.insertAdjacentHTML("beforeend", /^https?:\/\//.test(item.cta.href) ? ICONS.external : ICONS.arrowRight);
       card.appendChild(cta);
     }
 
@@ -626,7 +648,7 @@ if (drawer && subjectPage) {
     closeDrawer();
     activePeriod = period;
     activeSubjectId = subject.id;
-    subjectPeriodLabel.textContent = period.toUpperCase();
+    subjectPeriodLabel.textContent = "projekter/" + period + "/";
     subjectTitle.textContent = subject.title;
     subjectContent.innerHTML = "";
     if (subject.items.length) {
@@ -645,12 +667,12 @@ if (drawer && subjectPage) {
     subjectPage.hidden = true;
   }
 
-  // A few projects pinned on the front page as polaroids
+  // A few projects pinned on the front page as file windows
   const FEATURED = [
-    { period: "gf1", subject: "kolding", caption: "Spiderman i Kolding" },
-    { period: "gf1", subject: "blokprogrammering", caption: "Sanin Benzin" },
-    { period: "gf1", subject: "innovation", caption: "The Pisker" },
-    { period: "gf1", subject: "intro", caption: "Introplakat" },
+    { period: "gf1", subject: "kolding", file: "spiderman_kolding" },
+    { period: "gf1", subject: "blokprogrammering", file: "sanin_benzin" },
+    { period: "gf1", subject: "innovation", file: "the_pisker" },
+    { period: "gf1", subject: "intro", file: "intro_plakat" },
   ];
 
   const featuredWrap = document.getElementById("featuredProjects");
@@ -661,18 +683,35 @@ if (drawer && subjectPage) {
       if (!cover) return;
       const card = document.createElement("button");
       card.type = "button";
-      card.className = "polaroid";
+      card.className = "file-card";
       card.setAttribute("aria-label", "Åbn " + subject.title);
 
+      const bar = document.createElement("span");
+      bar.className = "window__bar";
+      bar.innerHTML = '<span class="window__dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+      const name = document.createElement("span");
+      name.className = "window__name";
+      // Works for normal paths and for the data URIs in the offline build
+      const ext = cover.image.match(/\.\w+$/) || cover.image.match(/^data:image\/(\w+)/);
+      name.innerHTML =
+        '<span class="file-card__name"></span><span class="file-card__ext"></span>';
+      name.firstChild.textContent = entry.file;
+      name.lastChild.textContent = ext ? (ext[1] ? "." + ext[1].replace("jpeg", "jpg") : ext[0]) : "";
+      bar.appendChild(name);
+      card.appendChild(bar);
+
+      const media = document.createElement("span");
+      media.className = "file-card__media";
       const img = document.createElement("img");
       img.src = cover.image;
       img.alt = "";
       img.loading = "lazy";
-      card.appendChild(img);
+      media.appendChild(img);
+      card.appendChild(media);
 
       const caption = document.createElement("span");
-      caption.className = "polaroid__caption";
-      caption.textContent = entry.caption;
+      caption.className = "file-card__subject";
+      caption.textContent = "// " + subject.title;
       card.appendChild(caption);
 
       card.addEventListener("click", () => openSubjectPage(entry.period, subject));

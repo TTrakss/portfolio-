@@ -115,9 +115,15 @@ a {
 }
 
 .hanging-spider__body {
-  font-size: 1.6rem;
-  text-align: center;
+  display: flex;
+  justify-content: center;
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+}
+
+.hanging-spider__body svg {
+  width: 2rem;
+  height: 2rem;
+  display: block;
 }
 
 @keyframes spider-swing {

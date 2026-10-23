@@ -24,6 +24,20 @@
         <polyline points="230,0 222,60 199,115 163,163 115,199 60,222 0,230" />
         <polyline points="300,0 290,78 260,150 212,212 150,260 78,290 0,300" />
       </g>
+      <symbol id="spider-icon" viewBox="0 0 40 40">
+        <g fill="none" stroke="#e2242a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16,17 9,11 6,3" />
+          <polyline points="15,20 6,17 2,10" />
+          <polyline points="15,23 6,25 2,32" />
+          <polyline points="16,26 10,32 8,39" />
+          <polyline points="24,17 31,11 34,3" />
+          <polyline points="25,20 34,17 38,10" />
+          <polyline points="25,23 34,25 38,32" />
+          <polyline points="24,26 30,32 32,39" />
+        </g>
+        <circle cx="20" cy="14" r="4" fill="#e2242a" />
+        <ellipse cx="20" cy="24" rx="5.5" ry="7" fill="#e2242a" />
+      </symbol>
       <symbol id="spidey-figure" viewBox="0 0 40 60">
         <line x1="20" y1="0" x2="10" y2="14" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
         <line x1="10" y1="14" x2="16" y2="20" stroke="#1f3f9e" stroke-width="3" stroke-linecap="round" />
@@ -49,14 +63,14 @@
     <div class="parallax-layer" data-speed="0.3">
       <div class="hanging-spider" aria-hidden="true">
         <div class="hanging-spider__thread"></div>
-        <div class="hanging-spider__body">🕷️</div>
+        <div class="hanging-spider__body"><svg viewBox="0 0 40 40"><use href="#spider-icon" /></svg></div>
       </div>
     </div>
   </div>
 
   <div class="hanging-spider hanging-spider--fixed" aria-hidden="true">
     <div class="hanging-spider__thread"></div>
-    <div class="hanging-spider__body">🕷️</div>
+    <div class="hanging-spider__body"><svg viewBox="0 0 40 40"><use href="#spider-icon" /></svg></div>
   </div>
 
   <header class="sm-nav">
