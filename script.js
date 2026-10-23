@@ -1,5 +1,84 @@
 document.getElementById("year").textContent = new Date().getFullYear();
 
+// Soft UI sounds. Browsers only allow audio after the first click/keypress,
+// so the context is created lazily on the first user gesture.
+const uiSound = (() => {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let ctx = null;
+  let enabled = true;
+  try {
+    enabled = localStorage.getItem("sound") !== "off";
+  } catch (e) {}
+
+  function unlock() {
+    if (!AudioCtx) return;
+    if (!ctx) ctx = new AudioCtx();
+    if (ctx.state === "suspended") ctx.resume();
+  }
+  window.addEventListener("pointerdown", unlock);
+  window.addEventListener("keydown", unlock);
+
+  function blip(type, from, to, volume, length) {
+    if (!enabled || !ctx || ctx.state !== "running") return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, t);
+    osc.frequency.exponentialRampToValueAtTime(to, t + length);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume, t + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + length + 0.02);
+  }
+
+  return {
+    isEnabled: () => enabled,
+    setEnabled(value) {
+      enabled = value;
+      try {
+        localStorage.setItem("sound", value ? "on" : "off");
+      } catch (e) {}
+    },
+    hover: () => blip("sine", 1300 + Math.random() * 150, 1100, 0.03, 0.06),
+    click: () => blip("triangle", 620, 320, 0.07, 0.09),
+  };
+})();
+
+const HOVER_SOUND_TARGETS = "a, button, .drawer-item img";
+let lastHovered = null;
+
+document.addEventListener("pointerover", (e) => {
+  if (e.pointerType === "touch") return;
+  const target = e.target.closest(HOVER_SOUND_TARGETS);
+  if (target && target !== lastHovered) uiSound.hover();
+  lastHovered = target;
+});
+
+document.addEventListener("click", (e) => {
+  if (e.target.closest("button, a")) uiSound.click();
+});
+
+const soundToggle = document.getElementById("soundToggle");
+
+function renderSoundToggle() {
+  const on = uiSound.isEnabled();
+  soundToggle.textContent = on ? "🔊 Lyd" : "🔇 Lyd";
+  soundToggle.setAttribute("aria-pressed", String(on));
+  soundToggle.title = on ? "Slå lyd fra" : "Slå lyd til";
+}
+
+if (soundToggle) {
+  renderSoundToggle();
+  soundToggle.addEventListener("click", () => {
+    uiSound.setEnabled(!uiSound.isEnabled());
+    renderSoundToggle();
+  });
+}
+
 const revealEls = document.querySelectorAll(".reveal");
 
 if ("IntersectionObserver" in window && revealEls.length) {
@@ -518,6 +597,7 @@ if (drawer && subjectPage) {
   });
 
   function playDiceSound() {
+    if (!uiSound.isEnabled()) return;
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       const ctx = new AudioCtx();
