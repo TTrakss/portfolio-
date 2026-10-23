@@ -174,6 +174,16 @@ const PROJECTS = {
       title: "Blokprogrammering",
       items: [],
     },
+    {
+      id: "en-sund-fremtid",
+      title: "En sund fremtid",
+      items: [
+        {
+          title: "En sund fremtid",
+          video: "videos/en-sund-fremtid.mp4",
+        },
+      ],
+    },
   ],
   gf2: [],
   fritid: [],
