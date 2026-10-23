@@ -172,7 +172,15 @@ const PROJECTS = {
     {
       id: "blokprogrammering",
       title: "Blokprogrammering",
-      items: [],
+      items: [
+        {
+          title: "Sanin Benzin (Scratch-spil)",
+          image: "images/projects/sanin-benzin.png",
+          cta: { label: "Spil det på Scratch ↗", href: "https://scratch.mit.edu/projects/1391909730/" },
+          description:
+            "Der var engang en modig helt ved navn Sanin, som boede på sin rumbase. En dag stjal den onde skurk Torben alt rumskibets benzin. Sanin kiggede på regningen og blev meget sur over, at det var over 100 liter benzin med de nye priser! Han vidste, at han måtte rejse ud i det store, mørke rum for at finde benzinen. Sanin fløj ud i den første del af rummet. Her skulle han lede efter en gemt knap, som var gemt i rummet. Da han fandt knappen og trykkede på den, blev han teleporteret tættere på Torbens base. Derefter kom han til det næste sted, hvor han igen skulle finde en skjult knap. Da knappen blev fundet, teleporterede den ham endnu tættere på Torbens base. Til sidst fandt han den sidste hemmelige knap lige uden for Torbens hule. Knappen teleporterede ham direkte ind til hulen, hvor den store bossfight mod Torben ventede. Sanin vandt kampen, fik sin dyrebare benzin tilbage og fløj glad og stolt hjem til rumbasen.",
+        },
+      ],
     },
     {
       id: "en-sund-fremtid",
@@ -417,6 +425,10 @@ if (drawer && subjectPage) {
     if (item.cta) {
       const cta = document.createElement("a");
       cta.href = item.cta.href;
+      if (/^https?:\/\//.test(item.cta.href)) {
+        cta.target = "_blank";
+        cta.rel = "noopener";
+      }
       cta.className = "drawer-item__cta";
       cta.textContent = item.cta.label;
       card.appendChild(cta);
