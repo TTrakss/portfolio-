@@ -171,54 +171,91 @@ if (themeToggle) {
   });
 }
 
-// Drag the "mig.jpg" window around by its title bar. Double click the bar to snap it back.
-const avatarWindow = document.querySelector(".avatar-window");
+// Every window with the three dots can be dragged around by its title bar.
+// Double click a bar to snap the window back to its place.
+const DRAGGABLE = ".window, .file-card";
+const dragOffsets = new WeakMap();
+let activeDrag = null;
+let topZ = 20;
 
-if (avatarWindow) {
-  const bar = avatarWindow.querySelector(".window__bar");
-  let offsetX = 0;
-  let offsetY = 0;
-  let drag = null;
-
-  function place() {
-    avatarWindow.style.transform = "translate(" + offsetX + "px, " + offsetY + "px)";
-  }
-
-  bar.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
-    drag = { x: e.clientX - offsetX, y: e.clientY - offsetY };
-    bar.setPointerCapture(e.pointerId);
-    avatarWindow.classList.remove("is-returning");
-    avatarWindow.classList.add("is-dragging");
-  });
-
-  bar.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    // Keep at least part of the window on screen
-    const rect = avatarWindow.getBoundingClientRect();
-    const baseLeft = rect.left - offsetX;
-    const baseTop = rect.top - offsetY;
-    const margin = 60;
-    offsetX = Math.min(Math.max(e.clientX - drag.x, margin - rect.width - baseLeft), window.innerWidth - margin - baseLeft);
-    offsetY = Math.min(Math.max(e.clientY - drag.y, -baseTop), window.innerHeight - margin - baseTop);
-    place();
-  });
-
-  function stopDrag() {
-    drag = null;
-    avatarWindow.classList.remove("is-dragging");
-  }
-
-  bar.addEventListener("pointerup", stopDrag);
-  bar.addEventListener("pointercancel", stopDrag);
-
-  bar.addEventListener("dblclick", () => {
-    offsetX = 0;
-    offsetY = 0;
-    avatarWindow.classList.add("is-returning");
-    place();
-  });
+function moveWindow(win, x, y) {
+  dragOffsets.set(win, { x, y });
+  win.style.translate = x || y ? x + "px " + y + "px" : "";
 }
+
+document.addEventListener("pointerdown", (e) => {
+  const bar = e.target.closest(".window__bar");
+  const win = bar && bar.closest(DRAGGABLE);
+  if (!win || e.button !== 0) return;
+  const offset = dragOffsets.get(win) || { x: 0, y: 0 };
+  activeDrag = {
+    win,
+    offset,
+    downX: e.clientX,
+    downY: e.clientY,
+    grabX: e.clientX - offset.x,
+    grabY: e.clientY - offset.y,
+    moved: false,
+  };
+  bar.setPointerCapture(e.pointerId);
+  win.classList.remove("is-returning");
+  win.style.zIndex = ++topZ;
+});
+
+document.addEventListener("pointermove", (e) => {
+  if (!activeDrag) return;
+  const { win, offset } = activeDrag;
+  // Small wobbles still count as a normal click
+  if (!activeDrag.moved && Math.hypot(e.clientX - activeDrag.downX, e.clientY - activeDrag.downY) < 4) return;
+  activeDrag.moved = true;
+  win.classList.add("is-dragging");
+
+  // Keep at least part of the window on screen
+  const rect = win.getBoundingClientRect();
+  const current = dragOffsets.get(win) || offset;
+  const baseLeft = rect.left - current.x;
+  const baseTop = rect.top - current.y;
+  const margin = 60;
+  const x = Math.min(Math.max(e.clientX - activeDrag.grabX, margin - rect.width - baseLeft), window.innerWidth - margin - baseLeft);
+  const y = Math.min(Math.max(e.clientY - activeDrag.grabY, -baseTop), window.innerHeight - margin - baseTop);
+  moveWindow(win, x, y);
+});
+
+function endDrag() {
+  if (!activeDrag) return;
+  const { win, moved } = activeDrag;
+  win.classList.remove("is-dragging");
+  if (moved) {
+    // Stop the click that follows a drag from opening a project card
+    win.dataset.justDragged = "true";
+    setTimeout(() => delete win.dataset.justDragged, 0);
+  }
+  activeDrag = null;
+}
+
+document.addEventListener("pointerup", endDrag);
+document.addEventListener("pointercancel", endDrag);
+
+document.addEventListener(
+  "click",
+  (e) => {
+    const win = e.target.closest(DRAGGABLE);
+    if (win && win.dataset.justDragged) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  },
+  true
+);
+
+document.addEventListener("dblclick", (e) => {
+  const bar = e.target.closest(".window__bar");
+  const win = bar && bar.closest(DRAGGABLE);
+  if (!win) return;
+  win.classList.add("is-returning");
+  moveWindow(win, 0, 0);
+  setTimeout(() => win.classList.remove("is-returning"), 500);
+});
 
 const revealEls = document.querySelectorAll(".reveal");
 

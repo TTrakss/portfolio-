@@ -450,28 +450,31 @@ main {
   box-shadow: var(--shadow), 0 0 60px var(--glow);
 }
 
-.avatar-window {
+/* Draggable windows (see script.js) */
+.window,
+.file-card {
   position: relative;
-  z-index: 5;
 }
 
-.avatar-window .window__bar {
+.window .window__bar,
+.file-card .window__bar {
   cursor: grab;
   touch-action: none;
   user-select: none;
 }
 
-.avatar-window.is-dragging {
-  z-index: 50;
+.window.is-dragging,
+.file-card.is-dragging {
   box-shadow: 0 28px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--accent), 0 0 60px var(--glow);
 }
 
-.avatar-window.is-dragging .window__bar {
+.is-dragging .window__bar {
   cursor: grabbing;
 }
 
-.avatar-window.is-returning {
-  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+.window.is-returning,
+.file-card.is-returning {
+  transition: translate 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .avatar-window .avatar-photo {
@@ -498,9 +501,10 @@ main {
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
+/* "none" (not translateY(0)) so dragged windows can float above other sections */
 .reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
 .section__title {
