@@ -172,7 +172,12 @@ const PROJECTS = {
     {
       id: "arbejdspladskultur",
       title: "Arbejdspladskultur",
-      items: [],
+      items: [
+        {
+          title: "Video om arbejdspladskultur",
+          video: "videos/arbejdspladskultur.mp4",
+        },
+      ],
     },
     {
       id: "blokprogrammering",
