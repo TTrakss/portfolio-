@@ -107,7 +107,8 @@ const uiSound = (() => {
   };
 })();
 
-const HOVER_SOUND_TARGETS = "a, button, .drawer-item img, .contact-card";
+// Hover sounds only play inside the project drawer
+const HOVER_SOUND_TARGETS = ".drawer button";
 let lastHovered = null;
 
 document.addEventListener("pointerover", (e) => {
@@ -167,6 +168,55 @@ if (themeToggle) {
     } catch (e) {}
     renderThemeToggle();
     setTimeout(() => root.classList.remove("theme-fade"), 400);
+  });
+}
+
+// Drag the "mig.jpg" window around by its title bar. Double click the bar to snap it back.
+const avatarWindow = document.querySelector(".avatar-window");
+
+if (avatarWindow) {
+  const bar = avatarWindow.querySelector(".window__bar");
+  let offsetX = 0;
+  let offsetY = 0;
+  let drag = null;
+
+  function place() {
+    avatarWindow.style.transform = "translate(" + offsetX + "px, " + offsetY + "px)";
+  }
+
+  bar.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    drag = { x: e.clientX - offsetX, y: e.clientY - offsetY };
+    bar.setPointerCapture(e.pointerId);
+    avatarWindow.classList.remove("is-returning");
+    avatarWindow.classList.add("is-dragging");
+  });
+
+  bar.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    // Keep at least part of the window on screen
+    const rect = avatarWindow.getBoundingClientRect();
+    const baseLeft = rect.left - offsetX;
+    const baseTop = rect.top - offsetY;
+    const margin = 60;
+    offsetX = Math.min(Math.max(e.clientX - drag.x, margin - rect.width - baseLeft), window.innerWidth - margin - baseLeft);
+    offsetY = Math.min(Math.max(e.clientY - drag.y, -baseTop), window.innerHeight - margin - baseTop);
+    place();
+  });
+
+  function stopDrag() {
+    drag = null;
+    avatarWindow.classList.remove("is-dragging");
+  }
+
+  bar.addEventListener("pointerup", stopDrag);
+  bar.addEventListener("pointercancel", stopDrag);
+
+  bar.addEventListener("dblclick", () => {
+    offsetX = 0;
+    offsetY = 0;
+    avatarWindow.classList.add("is-returning");
+    place();
   });
 }
 
@@ -289,6 +339,15 @@ const PROJECTS = {
           title: "CV 2026",
           pdf: "documents/cv-2026.pdf",
           downloadName: "CV 2026.pdf",
+        },
+        {
+          title: "Video til greyIT",
+          video: "videos/greyit-video.mp4",
+          description: "Videoen er lavet til greyIT.",
+        },
+        {
+          title: "Praktik hos greyIT",
+          text: "Jeg kom i praktik hos greyIT i 3 dage.",
         },
       ],
     },
@@ -544,6 +603,8 @@ if (drawer && subjectPage) {
 
       scrollWrap.appendChild(table);
       card.appendChild(scrollWrap);
+    } else if (item.text) {
+      card.classList.add("drawer-item--note");
     } else {
       card.appendChild(buildPlaceholder());
     }
@@ -552,6 +613,13 @@ if (drawer && subjectPage) {
       const heading = document.createElement("h4");
       heading.textContent = item.title;
       card.appendChild(heading);
+    }
+
+    if (item.text) {
+      const note = document.createElement("p");
+      note.className = "drawer-item__note";
+      note.textContent = item.text;
+      card.appendChild(note);
     }
 
     if (item.description) {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Micas Ficarra Dam | Datateknikerelev</title>
   <meta name="description" content="Portfolio for datateknikerelev med speciale i programmering." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236c3fb5'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-weight='700' font-size='38' fill='white'%3EM%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23b39dfa'/%3E%3Cstop%20offset='1'%20stop-color='%23ff7eb6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x='2'%20y='2'%20width='60'%20height='60'%20rx='14'%20fill='%230d1117'%20stroke='url(%23g)'%20stroke-width='3'/%3E%3Cpath%20d='M15%2042V17l17%2018%2017-18v25'%20fill='none'%20stroke='url(%23g)'%20stroke-width='7'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Crect%20x='22'%20y='48'%20width='20'%20height='5'%20rx='2'%20fill='%237ee787'/%3E%3C/svg%3E" />
   <script>
     (function () {
       var theme = null;
@@ -21,7 +21,19 @@
 <body>
   <header class="nav">
     <div class="nav__inner">
-      <a href="#top" class="nav__logo"><span class="nav__logo-path">~/</span>micas<span class="cursor" aria-hidden="true"></span></a>
+      <a href="#top" class="nav__logo">
+        <svg class="nav__mark" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="logoGradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#b39dfa" />
+              <stop offset="1" stop-color="#ff7eb6" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="#0d1117" stroke="url(#logoGradient)" stroke-width="3" />
+          <path d="M15 42V17l17 18 17-18v25" fill="none" stroke="url(#logoGradient)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+          <rect class="nav__mark-cursor" x="22" y="48" width="20" height="5" rx="2" fill="#7ee787" />
+        </svg>
+        <span class="nav__logo-path">~/</span>micas</a>
       <nav class="nav__right">
         <ul class="nav__links">
           <li><a href="#om-mig"><span class="nav__num">01</span>Om mig</a></li>
