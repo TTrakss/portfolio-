@@ -1,50 +1,5 @@
 document.getElementById("year").textContent = new Date().getFullYear();
 
-function startMatrixRain(canvas) {
-  if (!canvas || !canvas.getContext) return;
-  const ctx = canvas.getContext("2d");
-  const chars = "01{}<>/;=+[]#$%&*".split("");
-  const fontSize = 15;
-  let drops = [];
-
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    const columns = Math.floor(canvas.width / fontSize);
-    drops = new Array(columns).fill(0).map(() => Math.floor(Math.random() * -50));
-  }
-
-  resize();
-  window.addEventListener("resize", resize);
-
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return;
-  }
-
-  function draw() {
-    ctx.fillStyle = "rgba(10, 14, 20, 0.2)";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.font = fontSize + "px monospace";
-
-    for (let i = 0; i < drops.length; i++) {
-      const char = chars[Math.floor(Math.random() * chars.length)];
-      const x = i * fontSize;
-      const y = drops[i] * fontSize;
-      ctx.fillStyle = Math.random() > 0.97 ? "rgba(230, 245, 240, 0.6)" : "rgba(77, 214, 196, 0.22)";
-      ctx.fillText(char, x, y);
-
-      if (y > canvas.height && Math.random() > 0.975) {
-        drops[i] = 0;
-      }
-      drops[i]++;
-    }
-  }
-
-  setInterval(draw, 70);
-}
-
-document.querySelectorAll(".bg-decor__matrix").forEach(startMatrixRain);
-
 const revealEls = document.querySelectorAll(".reveal");
 
 if ("IntersectionObserver" in window && revealEls.length) {
