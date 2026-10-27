@@ -746,14 +746,19 @@ const PROJECTS = {
       ],
     },
     {
-      id: "en-sund-fremtid",
-      title: "En sund fremtid",
+      id: "ud-over-rampen",
+      title: "Ud over rampen",
       items: [
         {
-          title: "En sund fremtid",
+          title: "Ud over rampen",
           video: "videos/en-sund-fremtid.mp4",
         },
       ],
+    },
+    {
+      id: "en-sund-fremtid",
+      title: "En sund fremtid",
+      items: [],
     },
   ],
   gf2: [],
