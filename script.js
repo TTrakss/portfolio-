@@ -767,18 +767,21 @@ const PROJECTS = {
     {
       id: "roblox-spil",
       title: "Roblox spil",
+      tab: "Roblox",
       note: "Disse projekter er kodet af Claude Code.",
       subjects: [],
     },
     {
       id: "minecraft-plugins",
       title: "Minecraft plugins",
+      tab: "Minecraft",
       note: "Disse projekter er kodet af Claude Code.",
       subjects: [],
     },
     {
       id: "hjemmesider-spil",
       title: "Hjemmesider/spil",
+      tab: "Web/spil",
       note: "Disse projekter er kodet af Claude Code.",
       subjects: [],
     },
@@ -899,7 +902,8 @@ if (drawer && subjectPage) {
       btn.type = "button";
       btn.className = "drawer__subtab";
       btn.setAttribute("role", "tab");
-      btn.textContent = group.title;
+      btn.textContent = group.tab || group.title;
+      btn.title = group.title;
       btn.classList.toggle("is-active", group === active);
       btn.setAttribute("aria-selected", String(group === active));
       btn.addEventListener("click", () => {
