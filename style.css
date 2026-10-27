@@ -902,6 +902,53 @@ a.contact-card .contact-card__value {
   border-bottom-color: var(--accent);
 }
 
+/* Second row of tabs (groups inside Fritid) */
+.drawer__subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  padding: 0 0.6rem;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.drawer__subtabs[hidden] {
+  display: none;
+}
+
+.drawer__subtab {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.55rem 0.5rem 0.5rem;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.drawer__subtab:hover {
+  color: var(--text);
+}
+
+.drawer__subtab.is-active {
+  color: var(--text);
+  border-bottom-color: var(--pink);
+}
+
+.drawer__note {
+  margin: 0.2rem 0.3rem 0.6rem;
+  padding: 0.55rem 0.8rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
 .drawer__random {
   margin-bottom: 0.55rem;
   background: var(--bg-soft);

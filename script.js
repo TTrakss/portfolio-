@@ -762,21 +762,25 @@ const PROJECTS = {
     },
   ],
   gf2: [],
+  // Fritid is split into groups, shown as a second row of tabs. Each group has its own subjects.
   fritid: [
     {
       id: "roblox-spil",
       title: "Roblox spil",
-      items: [{ text: "Disse projekter er kodet af Claude Code.", fullWidth: true }],
+      note: "Disse projekter er kodet af Claude Code.",
+      subjects: [],
     },
     {
       id: "minecraft-plugins",
       title: "Minecraft plugins",
-      items: [{ text: "Disse projekter er kodet af Claude Code.", fullWidth: true }],
+      note: "Disse projekter er kodet af Claude Code.",
+      subjects: [],
     },
     {
       id: "hjemmesider-spil",
       title: "Hjemmesider/spil",
-      items: [{ text: "Disse projekter er kodet af Claude Code.", fullWidth: true }],
+      note: "Disse projekter er kodet af Claude Code.",
+      subjects: [],
     },
   ],
 };
@@ -792,6 +796,8 @@ if (drawer && subjectPage) {
   const subjectTitle = subjectPage.querySelector("[data-subject-title]");
   const subjectContent = subjectPage.querySelector("[data-subject-content]");
   let activePeriod = "gf1";
+  const activeGroupId = {}; // chosen sub tab per period
+  const subTabsView = drawer.querySelector("[data-subtabs]");
   let activeSubjectId = null;
 
   const lightbox = document.getElementById("lightbox");
@@ -857,14 +863,70 @@ if (drawer && subjectPage) {
     });
   }
 
+  // A period is "grouped" when its entries have their own subjects (like Fritid)
+  function isGrouped(period) {
+    return (PROJECTS[period] || []).some((entry) => Array.isArray(entry.subjects));
+  }
+
+  function findGroup(period, groupId) {
+    const groups = PROJECTS[period] || [];
+    return groups.find((g) => g.id === groupId) || groups[0];
+  }
+
+  // Every subject on the site, with the period and group it lives in
+  function allSubjectEntries() {
+    const entries = [];
+    Object.keys(PROJECTS).forEach((period) => {
+      PROJECTS[period].forEach((entry) => {
+        if (Array.isArray(entry.subjects)) {
+          entry.subjects.forEach((subject) => entries.push({ period, subject, group: entry }));
+        } else {
+          entries.push({ period, subject: entry, group: null });
+        }
+      });
+    });
+    return entries;
+  }
+
+  function renderSubTabs(period) {
+    subTabsView.innerHTML = "";
+    subTabsView.hidden = !isGrouped(period);
+    if (subTabsView.hidden) return;
+
+    const active = findGroup(period, activeGroupId[period]);
+    PROJECTS[period].forEach((group) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "drawer__subtab";
+      btn.setAttribute("role", "tab");
+      btn.textContent = group.title;
+      btn.classList.toggle("is-active", group === active);
+      btn.setAttribute("aria-selected", String(group === active));
+      btn.addEventListener("click", () => {
+        activeGroupId[period] = group.id;
+        renderSubjectList(period);
+      });
+      subTabsView.appendChild(btn);
+    });
+  }
+
   function renderSubjectList(period) {
-    const subjects = PROJECTS[period] || [];
+    renderSubTabs(period);
+    const group = isGrouped(period) ? findGroup(period, activeGroupId[period]) : null;
+    const subjects = group ? group.subjects : PROJECTS[period] || [];
     listView.innerHTML = "";
+
+    if (group && group.note) {
+      const note = document.createElement("li");
+      note.className = "drawer__note";
+      note.textContent = group.note;
+      listView.appendChild(note);
+    }
 
     if (!subjects.length) {
       const empty = document.createElement("li");
       empty.className = "drawer__empty";
-      empty.textContent = "Intet tilføjet endnu i " + period.toUpperCase() + ".";
+      empty.textContent = "Intet tilføjet endnu i " + (group ? group.title : period.toUpperCase()) + ".";
       listView.appendChild(empty);
       return;
     }
@@ -893,7 +955,7 @@ if (drawer && subjectPage) {
       count.textContent = subject.items.length;
       btn.appendChild(count);
 
-      btn.addEventListener("click", () => openSubjectPage(period, subject));
+      btn.addEventListener("click", () => openSubjectPage(period, subject, group));
       li.appendChild(btn);
       listView.appendChild(li);
     });
@@ -1084,13 +1146,17 @@ if (drawer && subjectPage) {
     drawer.setAttribute("aria-hidden", "true");
   }
 
-  function openSubjectPage(period, subject) {
+  function openSubjectPage(period, subject, group) {
     closeDrawer();
     activePeriod = period;
     activeSubjectId = subject.id;
-    subjectPeriodLabel.textContent = "projekter/" + period + "/";
+    if (group) activeGroupId[period] = group.id;
+    subjectPeriodLabel.textContent = "projekter/" + period + "/" + (group ? group.title.toLowerCase() + "/" : "");
     subjectTitle.textContent = subject.title;
     subjectContent.innerHTML = "";
+    if (group && group.note) {
+      subjectContent.appendChild(renderItem({ text: group.note, fullWidth: true }));
+    }
     if (subject.items.length) {
       subject.items.forEach((item) => subjectContent.appendChild(renderItem(item)));
     } else {
@@ -1237,12 +1303,7 @@ if (drawer && subjectPage) {
   const diceFlash = document.getElementById("diceFlash");
 
   randomBtn.addEventListener("click", () => {
-    const allSubjects = [];
-    Object.keys(PROJECTS).forEach((period) => {
-      PROJECTS[period].forEach((subject) => {
-        allSubjects.push({ period, subject });
-      });
-    });
+    const allSubjects = allSubjectEntries();
     if (!allSubjects.length) return;
 
     randomDice.classList.remove("is-rolling");
@@ -1253,7 +1314,7 @@ if (drawer && subjectPage) {
     const pick = allSubjects[Math.floor(Math.random() * allSubjects.length)];
 
     setTimeout(() => {
-      openSubjectPage(pick.period, pick.subject);
+      openSubjectPage(pick.period, pick.subject, pick.group);
       if (diceFlash) {
         diceFlash.classList.remove("is-active");
         void diceFlash.offsetWidth;
