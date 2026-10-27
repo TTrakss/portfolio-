@@ -762,7 +762,23 @@ const PROJECTS = {
     },
   ],
   gf2: [],
-  fritid: [],
+  fritid: [
+    {
+      id: "roblox-spil",
+      title: "Roblox spil",
+      items: [{ text: "Disse projekter er kodet af Claude Code.", fullWidth: true }],
+    },
+    {
+      id: "minecraft-plugins",
+      title: "Minecraft plugins",
+      items: [{ text: "Disse projekter er kodet af Claude Code.", fullWidth: true }],
+    },
+    {
+      id: "hjemmesider-spil",
+      title: "Hjemmesider/spil",
+      items: [{ text: "Disse projekter er kodet af Claude Code.", fullWidth: true }],
+    },
+  ],
 };
 
 const drawer = document.getElementById("projectDrawer");
