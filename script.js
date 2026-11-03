@@ -760,6 +760,17 @@ const PROJECTS = {
       title: "En sund fremtid",
       items: [],
     },
+    {
+      id: "gys",
+      title: "GYS!",
+      items: [
+        {
+          title: "Plakat: Fuglemanden",
+          image: "images/projects/fuglemanden-plakat.webp",
+          description: "Det er en plakat om bogen Fuglemanden af Sarah Engell.",
+        },
+      ],
+    },
   ],
   gf2: [],
   // Fritid is split into groups, shown as a second row of tabs. Each group has its own subjects.
