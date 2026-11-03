@@ -767,7 +767,8 @@ const PROJECTS = {
         {
           title: "Plakat: Fuglemanden",
           image: "images/projects/fuglemanden-plakat.webp",
-          description: "Det er en plakat om bogen Fuglemanden af Sarah Engell.",
+          description:
+            "Det er en plakat om gyseren Fuglemanden af Sarah Engell. Titlen er skrevet med røde bogstaver, der drypper som blod, så man med det samme kan se, at det er en gyser. I midten står en stor sort ravn, og nederst skriger en anden ravn med åbent næb. Til venstre sidder en bange pige og holder sig til hovedet, og til højre er der et hoved med et øje og et øre, som om man ser og hører ting, der ikke er der. Stemplet FREAK og de mørkerøde prikker i baggrunden er med til at gøre stemningen uhyggelig.",
         },
       ],
     },
