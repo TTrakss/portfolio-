@@ -758,7 +758,15 @@ const PROJECTS = {
     {
       id: "en-sund-fremtid",
       title: "En sund fremtid",
-      items: [],
+      items: [
+        {
+          title: "Budget: Flyt hjemmefra",
+          pdf: "documents/flyt-hjemmefra-budget.pdf",
+          downloadName: "Flyt hjemmefra budget.pdf",
+          description:
+            "Vi skulle lave et budget for én måned, som hvis vi flyttede hjemmefra. Jeg fandt rigtige priser på bolig, mad og transport, og mit budget endte med et overskud.",
+        },
+      ],
     },
     {
       id: "gys",
@@ -768,7 +776,7 @@ const PROJECTS = {
           title: "Plakat: Fuglemanden",
           image: "images/projects/fuglemanden-plakat.webp",
           description:
-            "Det er en plakat om gyseren Fuglemanden af Sarah Engell. Titlen er skrevet med røde bogstaver, der drypper som blod, så man med det samme kan se, at det er en gyser. I midten står en stor sort ravn, og nederst skriger en anden ravn med åbent næb. Til venstre sidder en bange pige og holder sig til hovedet, og til højre er der et hoved med et øje og et øre, som om man ser og hører ting, der ikke er der. Stemplet FREAK og de mørkerøde prikker i baggrunden er med til at gøre stemningen uhyggelig.",
+            "Det er en plakat om gyseren Fuglemanden af Sarah Engell. Titlen er skrevet med røde bogstaver, der ligner blod. På plakaten er der ravne, en bange pige og et hoved med et øje og et øre. Det gør plakaten uhyggelig.",
         },
       ],
     },
