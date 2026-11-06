@@ -766,6 +766,12 @@ const PROJECTS = {
           description:
             "Vi skulle lave et budget for én måned, som hvis vi flyttede hjemmefra. Jeg fandt rigtige priser på bolig, mad og transport, og mit budget endte med et overskud.",
         },
+        {
+          title: "Jeg tager til træning",
+          pdf: "documents/debatindlaeg-jeg-tager-til-traening.pdf",
+          downloadName: "Jeg tager til træning.pdf",
+          description: "Det her var til et debatindlæg.",
+        },
       ],
     },
     {
