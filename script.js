@@ -770,7 +770,8 @@ const PROJECTS = {
           title: "Jeg tager til træning",
           pdf: "documents/debatindlaeg-jeg-tager-til-traening.pdf",
           downloadName: "Jeg tager til træning.pdf",
-          description: "Det her var til et debatindlæg.",
+          description:
+            "Det her er mine kommentarer og meninger til et debatindlæg om unge og træning. Jeg skriver, at sociale medier giver unge urealistiske mål for deres krop, og at voksne burde holde mere øje med dem.",
         },
       ],
     },
