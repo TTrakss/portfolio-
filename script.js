@@ -798,6 +798,12 @@ const PROJECTS = {
           description:
             "EliteTransit er en forretningsidé, jeg lavede sammen med Sanin. Idéen er en app og et børnekort i samarbejde med kommunen, så børn fra familier med lav indkomst kan blive kørt en tur i deres drømmebil.",
         },
+        {
+          title: "Reklamevideo for DrømmeTur",
+          video: "videos/elitetransit-reklame.mp4",
+          description:
+            "Det er en reklamevideo for vores app DrømmeTur. Den viser bilerne, hvordan appen virker, og hvad månedskortene koster.",
+        },
       ],
     },
     {
