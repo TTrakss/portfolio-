@@ -803,7 +803,14 @@ const PROJECTS = {
     {
       id: "min-foerste-kunde",
       title: "Min første kunde",
-      items: [],
+      items: [
+        {
+          title: "Mail til min første kunde",
+          image: "images/projects/min-foerste-kunde-mail.png",
+          description:
+            "Vi skulle skrive en mail til vores første kunde. I mailen fortæller vi en mor om DrømmeTur, hvad det koster, og vi tilbyder hendes søn en gratis prøvetur.",
+        },
+      ],
     },
   ],
   gf2: [],
