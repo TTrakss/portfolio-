@@ -787,6 +787,24 @@ const PROJECTS = {
         },
       ],
     },
+    {
+      id: "min-virksomhed",
+      title: "Min virksomhed",
+      items: [
+        {
+          title: "EliteTransit",
+          pdf: "documents/elitetransit-min-virksomhed.pdf",
+          downloadName: "EliteTransit.pdf",
+          description:
+            "EliteTransit er en forretningsidé, jeg lavede sammen med Sanin. Idéen er en app og et børnekort i samarbejde med kommunen, så børn fra familier med lav indkomst kan blive kørt en tur i deres drømmebil.",
+        },
+      ],
+    },
+    {
+      id: "min-foerste-kunde",
+      title: "Min første kunde",
+      items: [],
+    },
   ],
   gf2: [],
   // Fritid is split into groups, shown as a second row of tabs. Each group has its own subjects.
