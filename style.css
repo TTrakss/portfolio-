@@ -1257,6 +1257,25 @@ body.subject-open > .footer {
   cursor: zoom-in;
 }
 
+/* Live website preview */
+.drawer-item__site {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.drawer-item__site .window__bar {
+  cursor: default;
+}
+
+.drawer-item__site iframe {
+  display: block;
+  width: 100%;
+  height: min(70vh, 620px);
+  border: 0;
+  background: #fff;
+}
+
 .drawer-item__pdf-wrap {
   position: relative;
 }

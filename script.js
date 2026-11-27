@@ -816,6 +816,27 @@ const PROJECTS = {
           description:
             "Vi skulle skrive en mail til vores første kunde. I mailen fortæller vi en mor om DrømmeTur, hvad det koster, og vi tilbyder hendes søn en gratis prøvetur.",
         },
+        {
+          title: "vilaverhjemmesider",
+          site: "kunde/vilaverhjemmesider.html",
+          fullWidth: true,
+          description:
+            "Hjemmesiden for vores webbureau vilaverhjemmesider. Med knappen Tilpas nederst kan man selv skifte tema, farver, tekstur og skrifttype.",
+        },
+        {
+          title: "vilaverhjemmesider (organisk version)",
+          site: "kunde/vilaverhjemmesider_organisk.html",
+          fullWidth: true,
+          description:
+            "En vildere udgave af bureauets hjemmeside med dyr, blade og bølger, som passer til vores første kunde, en zoo.",
+        },
+        {
+          title: "Vranderup Zoo",
+          site: "kunde/vranderup_zoo.html",
+          fullWidth: true,
+          description:
+            "Hjemmesiden vi lavede til vores første kunde, Vranderup Zoo. Den viser dyrene, åbningstider, billetpriser, arrangementer, et kort over zooen og et galleri.",
+        },
       ],
     },
   ],
@@ -1099,6 +1120,25 @@ if (drawer && subjectPage) {
 
       scrollWrap.appendChild(table);
       card.appendChild(scrollWrap);
+    } else if (item.site) {
+      // A live, clickable preview of a whole website
+      const siteUrl = item.site;
+      const frameWrap = document.createElement("div");
+      frameWrap.className = "drawer-item__site";
+      const bar = document.createElement("div");
+      bar.className = "window__bar";
+      bar.innerHTML = '<span class="window__dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+      const barName = document.createElement("span");
+      barName.className = "window__name";
+      barName.textContent = item.title;
+      bar.appendChild(barName);
+      const frame = document.createElement("iframe");
+      frame.src = siteUrl;
+      frame.title = item.title;
+      frame.loading = "lazy";
+      frameWrap.append(bar, frame);
+      card.appendChild(frameWrap);
+      item.siteUrl = siteUrl;
     } else if (item.text) {
       card.classList.add("drawer-item--note");
     } else {
@@ -1144,6 +1184,19 @@ if (drawer && subjectPage) {
       downloadLink.innerHTML = ICONS.download + "Download PDF";
       linkRow.appendChild(downloadLink);
 
+      card.appendChild(linkRow);
+    }
+
+    if (item.site) {
+      const siteLink = document.createElement("a");
+      siteLink.href = item.siteUrl;
+      siteLink.target = "_blank";
+      siteLink.rel = "noopener";
+      siteLink.className = "drawer-item__pdf-link";
+      siteLink.innerHTML = ICONS.external + "Åbn hjemmesiden i nyt vindue";
+      const linkRow = document.createElement("div");
+      linkRow.className = "drawer-item__pdf-links";
+      linkRow.appendChild(siteLink);
       card.appendChild(linkRow);
     }
 
