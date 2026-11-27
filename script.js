@@ -1261,8 +1261,42 @@ if (drawer && subjectPage) {
     drawer.setAttribute("aria-hidden", "true");
   }
 
+  // The open subject lives in the address, like #/gf1/min-foerste-kunde, so the
+  // browser's back arrow and refreshing the page both work as expected.
+  function subjectHash(period, subject, group) {
+    return "#/" + [period, group && group.id, subject.id].filter(Boolean).join("/");
+  }
+
+  function findSubjectByHash(hash) {
+    let wanted = hash;
+    try {
+      wanted = decodeURIComponent(hash);
+    } catch (e) {}
+    if (!wanted.startsWith("#/")) return null;
+    return allSubjectEntries().find((e) => subjectHash(e.period, e.subject, e.group) === wanted) || null;
+  }
+
+  let shownHash = null;
+  let frontPageScroll = 0;
+
   function openSubjectPage(period, subject, group) {
+    const hash = subjectHash(period, subject, group);
+    if (location.hash !== hash) {
+      // Remember how many subject pages deep we are, so Tilbage can return to the front page
+      const depth = ((history.state && history.state.subjectDepth) || 0) + 1;
+      try {
+        history.pushState({ subjectDepth: depth }, "", hash);
+      } catch (e) {}
+    }
+    showSubjectPage(period, subject, group);
+  }
+
+  function showSubjectPage(period, subject, group) {
+    const hash = subjectHash(period, subject, group);
     closeDrawer();
+    if (shownHash === hash && !subjectPage.hidden) return;
+    if (subjectPage.hidden) frontPageScroll = window.scrollY;
+    shownHash = hash;
     activePeriod = period;
     activeSubjectId = subject.id;
     if (group) activeGroupId[period] = group.id;
@@ -1280,15 +1314,58 @@ if (drawer && subjectPage) {
       empty.textContent = "Der er ikke tilføjet indhold her endnu.";
       subjectContent.appendChild(empty);
     }
+    widenLoneCards();
     subjectPage.hidden = false;
     document.body.classList.add("subject-open");
     window.scrollTo(0, 0);
   }
 
-  function closeSubjectPage() {
-    subjectPage.hidden = true;
-    document.body.classList.remove("subject-open");
+  // Cards sit two per row. A card left alone in its row (an odd one out before a
+  // full width card, or at the end) stretches across the row instead of leaving
+  // an empty half, with its picture on the left and the text on the right.
+  function widenLoneCards() {
+    let row = [];
+    const finishRow = () => {
+      if (row.length % 2 === 1) row[row.length - 1].classList.add("drawer-item--wide");
+      row = [];
+    };
+    [...subjectContent.children].forEach((card) => {
+      if (card.classList.contains("drawer-item--full")) finishRow();
+      else row.push(card);
+    });
+    finishRow();
   }
+
+  // Tilbage (and Escape) go back to the front page
+  function closeSubjectPage() {
+    const depth = (history.state && history.state.subjectDepth) || 0;
+    if (depth > 0) {
+      history.go(-depth); // the popstate handler then hides the page
+    } else {
+      try {
+        history.replaceState(null, "", location.pathname + location.search);
+      } catch (e) {}
+      hideSubjectPage();
+    }
+  }
+
+  function hideSubjectPage() {
+    if (subjectPage.hidden) return;
+    subjectPage.hidden = true;
+    shownHash = null;
+    document.body.classList.remove("subject-open");
+    window.scrollTo({ top: frontPageScroll, behavior: "instant" });
+  }
+
+  // Show whatever the address points at (after back/forward, a refresh or an edited link)
+  function syncWithAddress() {
+    const entry = findSubjectByHash(location.hash);
+    if (entry) showSubjectPage(entry.period, entry.subject, entry.group);
+    else if (location.hash.startsWith("#/") || !subjectPage.hidden) hideSubjectPage();
+  }
+
+  window.addEventListener("popstate", syncWithAddress);
+  window.addEventListener("hashchange", syncWithAddress);
 
   // A few projects pinned on the front page as file windows
   const FEATURED = [
@@ -1437,4 +1514,7 @@ if (drawer && subjectPage) {
       }
     }, 1250);
   });
+
+  // Opened with a link to a subject (or refreshed on one): show it straight away
+  syncWithAddress();
 }

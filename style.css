@@ -1208,6 +1208,46 @@ body.subject-open > .footer {
   grid-column: 1 / -1;
 }
 
+/* A card alone in its row: full width, picture left and text right */
+.drawer-item--wide {
+  grid-column: 1 / -1;
+}
+
+.drawer-item--wide:not(.drawer-item--note) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  column-gap: 1.75rem;
+  align-items: start;
+}
+
+.drawer-item--wide:not(.drawer-item--note) > :first-child {
+  grid-column: 1;
+  grid-row: 1 / span 10;
+}
+
+.drawer-item--wide:not(.drawer-item--note) > :not(:first-child) {
+  grid-column: 2;
+}
+
+.drawer-item--wide:not(.drawer-item--note) > h4 {
+  margin-top: 0.25rem;
+}
+
+.drawer-item.drawer-item--wide img,
+.drawer-item.drawer-item--wide video {
+  max-height: 560px;
+}
+
+@media (max-width: 760px) {
+  .drawer-item--wide:not(.drawer-item--note) {
+    display: block;
+  }
+
+  .drawer-item--wide:not(.drawer-item--note) > h4 {
+    margin-top: 0.95rem;
+  }
+}
+
 .drawer-item--note {
   border-left: 3px solid var(--accent);
 }
