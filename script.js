@@ -785,6 +785,13 @@ const PROJECTS = {
           description:
             "Det er en plakat om gyseren Fuglemanden af Sarah Engell. Titlen er skrevet med røde bogstaver, der ligner blod. På plakaten er der ravne, en bange pige og et hoved med et øje og et øre. Det gør plakaten uhyggelig.",
         },
+        {
+          title: "Fuglemanden: analyse",
+          pdf: "documents/fuglemanden-analyse.pdf",
+          downloadName: "Fuglemanden analyse.pdf",
+          description:
+            "Min analyse af Fuglemanden. Den handler om, hvad en graphic novel er, hvad der gør en gyser uhyggelig, og hvordan Fuglemanden er en stemme i Barbaras hoved.",
+        },
       ],
     },
     {
