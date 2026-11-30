@@ -201,8 +201,21 @@
         </button>
       </div>
       <div class="drawer__subtabs" role="tablist" data-subtabs hidden></div>
+      <label class="drawer__search">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" placeholder="Søg i projekter" aria-label="Søg i projekter" autocomplete="off" spellcheck="false" data-drawer-search />
+        <kbd class="drawer__search-key" aria-hidden="true">/</kbd>
+      </label>
       <div class="drawer__body">
-        <ul class="drawer__subjects" data-view="list"></ul>
+        <ul class="drawer__subjects" data-view="list" role="tree"></ul>
+      </div>
+      <div class="drawer__status" aria-live="polite">
+        <span class="drawer__status-branch">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+          <span data-status-period>gf1</span>
+        </span>
+        <span data-status-counts></span>
+        <span class="drawer__status-right" data-status-right>DA · UTF-8</span>
       </div>
     </div>
   </div>

@@ -987,17 +987,61 @@ if (drawer && subjectPage) {
       btn.setAttribute("aria-selected", String(group === active));
       btn.addEventListener("click", () => {
         activeGroupId[period] = group.id;
-        renderSubjectList(period);
+        renderSubjectList(period, true);
       });
       subTabsView.appendChild(btn);
     });
   }
 
-  function renderSubjectList(period) {
+  // ---------- The drawer as a file explorer ----------
+  // Folders (subjects) fold out to show their files (items), with an icon per file type.
+
+  const FILE_TYPES = {
+    image: icon('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>'),
+    video: icon('<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>'),
+    pdf: icon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'),
+    site: icon('<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>'),
+    table: icon('<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="12" y1="3" x2="12" y2="21"/>'),
+    text: icon('<line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/>'),
+  };
+  const CHEVRON = icon('<polyline points="9 18 15 12 9 6"/>');
+
+  const itemType = (item) =>
+    item.video ? "video" : item.pdf ? "pdf" : item.site ? "site" : item.image ? "image" : item.script ? "table" : "text";
+  const itemLabel = (item) => item.title || (item.text || "").slice(0, 48) || "Uden titel";
+  const itemSearchText = (item) =>
+    [item.title, item.description, item.text, ...(item.legend || []).map((l) => l.term)].join(" ");
+  const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+
+  const searchInput = drawer.querySelector("[data-drawer-search]");
+  const statusPeriod = drawer.querySelector("[data-status-period]");
+  const statusCounts = drawer.querySelector("[data-status-counts]");
+  const statusRight = drawer.querySelector("[data-status-right]");
+  const expandedFolders = new Set();
+
+  // Puts <mark> around the part of the text that matches the search
+  function highlight(target, text, query) {
+    target.textContent = "";
+    const at = query ? text.toLowerCase().indexOf(query) : -1;
+    if (at < 0) {
+      target.textContent = text;
+      return;
+    }
+    const mark = document.createElement("mark");
+    mark.textContent = text.slice(at, at + query.length);
+    target.append(text.slice(0, at), mark, text.slice(at + query.length));
+  }
+
+  function renderSubjectList(period, animate) {
     renderSubTabs(period);
     const group = isGrouped(period) ? findGroup(period, activeGroupId[period]) : null;
     const subjects = group ? group.subjects : PROJECTS[period] || [];
+    const query = searchInput.value.trim().toLowerCase();
     listView.innerHTML = "";
+    listView.classList.toggle("is-entering", Boolean(animate));
+
+    statusPeriod.textContent = period + (group ? "/" + (group.tab || group.title).toLowerCase() : "");
+    statusRight.textContent = query ? 'Søger: "' + searchInput.value.trim() + '"' : "DA · UTF-8";
 
     if (group && group.note) {
       const note = document.createElement("li");
@@ -1006,43 +1050,111 @@ if (drawer && subjectPage) {
       listView.appendChild(note);
     }
 
-    if (!subjects.length) {
-      const empty = document.createElement("li");
-      empty.className = "drawer__empty";
-      empty.textContent = "Intet tilføjet endnu i " + (group ? group.title : period.toUpperCase()) + ".";
-      listView.appendChild(empty);
-      return;
-    }
+    let shownFolders = 0;
+    let shownFiles = 0;
 
     subjects.forEach((subject) => {
+      const folderHit = !query || subject.title.toLowerCase().includes(query);
+      const fileHits = subject.items.filter((item) => !query || itemSearchText(item).toLowerCase().includes(query));
+      if (query && !folderHit && !fileHits.length) return;
+      const files = query && !folderHit ? fileHits : subject.items;
+      const key = period + "/" + (group ? group.id + "/" : "") + subject.id;
+      const open = query ? files.length > 0 : expandedFolders.has(key);
+
       const li = document.createElement("li");
+      li.className = "tree-folder";
+      li.style.setProperty("--i", shownFolders);
+      li.setAttribute("role", "treeitem");
+      li.setAttribute("aria-expanded", String(open));
+      li.classList.toggle("is-open", open);
+
+      const row = document.createElement("div");
+      row.className = "tree-row";
+
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "tree-toggle";
+      toggle.innerHTML = CHEVRON;
+      toggle.setAttribute("aria-label", (open ? "Fold sammen: " : "Fold ud: ") + subject.title);
+      toggle.disabled = !subject.items.length;
+      toggle.addEventListener("click", () => {
+        const nowOpen = !li.classList.contains("is-open");
+        li.classList.toggle("is-open", nowOpen);
+        li.setAttribute("aria-expanded", String(nowOpen));
+        toggle.setAttribute("aria-label", (nowOpen ? "Fold sammen: " : "Fold ud: ") + subject.title);
+        if (nowOpen) expandedFolders.add(key);
+        else expandedFolders.delete(key);
+        // Files are only reachable with the keyboard while the folder is open
+        li.querySelectorAll(".tree-file").forEach((b) => (b.tabIndex = nowOpen ? 0 : -1));
+      });
+
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "drawer__subject-btn";
-      if (subject.id === activeSubjectId) {
-        btn.classList.add("is-current");
-      }
+      btn.classList.toggle("is-current", subject.id === activeSubjectId);
 
-      const icon = document.createElement("span");
-      icon.className = "drawer__subject-icon";
-      icon.innerHTML = SUBJECT_ICON;
-      btn.appendChild(icon);
+      const folderIcon = document.createElement("span");
+      folderIcon.className = "drawer__subject-icon";
+      folderIcon.innerHTML = SUBJECT_ICON;
 
       const text = document.createElement("span");
       text.className = "drawer__subject-text";
-      text.textContent = subject.title;
-      btn.appendChild(text);
+      highlight(text, subject.title, query);
 
       const count = document.createElement("span");
       count.className = "drawer__subject-count";
       count.textContent = subject.items.length;
-      btn.appendChild(count);
 
+      btn.append(folderIcon, text, count);
       btn.addEventListener("click", () => openSubjectPage(period, subject, group));
-      li.appendChild(btn);
+      row.append(toggle, btn);
+
+      const filesWrap = document.createElement("div");
+      filesWrap.className = "tree-files";
+      const fileList = document.createElement("ul");
+      fileList.setAttribute("role", "group");
+      files.forEach((item) => {
+        const type = itemType(item);
+        const fileLi = document.createElement("li");
+        const fileBtn = document.createElement("button");
+        fileBtn.type = "button";
+        fileBtn.className = "tree-file";
+        fileBtn.dataset.type = type;
+        fileBtn.tabIndex = open ? 0 : -1;
+        const fileIcon = document.createElement("span");
+        fileIcon.className = "tree-file__icon";
+        fileIcon.innerHTML = FILE_TYPES[type];
+        const fileName = document.createElement("span");
+        fileName.className = "tree-file__name";
+        highlight(fileName, itemLabel(item), query);
+        fileBtn.append(fileIcon, fileName);
+        fileBtn.addEventListener("click", () => openSubjectPage(period, subject, group, subject.items.indexOf(item)));
+        fileLi.appendChild(fileBtn);
+        fileList.appendChild(fileLi);
+      });
+      filesWrap.appendChild(fileList);
+
+      li.append(row, filesWrap);
       listView.appendChild(li);
+      shownFolders++;
+      shownFiles += files.length;
     });
+
+    if (!shownFolders) {
+      const empty = document.createElement("li");
+      empty.className = "drawer__empty";
+      empty.textContent = query
+        ? 'Ingen resultater for "' + searchInput.value.trim() + '".'
+        : "Intet tilføjet endnu i " + (group ? group.title : period.toUpperCase()) + ".";
+      listView.appendChild(empty);
+    }
+
+    statusCounts.textContent = query
+      ? plural(shownFolders, "mappe", "mapper") + " · " + plural(shownFiles, "fil", "filer") + " fundet"
+      : plural(shownFolders, "mappe", "mapper") + " · " + plural(shownFiles, "fil", "filer");
   }
+
+  searchInput.addEventListener("input", () => renderSubjectList(activePeriod, false));
 
   function renderItem(item) {
     const card = document.createElement("div");
@@ -1243,7 +1355,7 @@ if (drawer && subjectPage) {
   function setActiveTab(period) {
     activePeriod = period;
     tabs.forEach((tab) => tab.classList.toggle("is-active", tab.dataset.period === period));
-    renderSubjectList(period);
+    renderSubjectList(period, true);
   }
 
   tabs.forEach((tab) => {
@@ -1279,7 +1391,8 @@ if (drawer && subjectPage) {
   let shownHash = null;
   let frontPageScroll = 0;
 
-  function openSubjectPage(period, subject, group) {
+  // focusIndex (optional): jump to that item on the page, used by the files in the drawer
+  function openSubjectPage(period, subject, group, focusIndex) {
     const hash = subjectHash(period, subject, group);
     if (location.hash !== hash) {
       // Remember how many subject pages deep we are, so Tilbage can return to the front page
@@ -1289,6 +1402,34 @@ if (drawer && subjectPage) {
       } catch (e) {}
     }
     showSubjectPage(period, subject, group);
+    if (focusIndex >= 0) spotlightItem(focusIndex + (group && group.note ? 1 : 0));
+  }
+
+  // Scroll an item into view and make it glow for a moment
+  function spotlightItem(index) {
+    const card = subjectContent.querySelectorAll(".drawer-item")[index];
+    if (!card) return;
+    let following = true;
+    const scrollToCard = () => {
+      if (following) card.scrollIntoView({ block: "start" });
+    };
+    // Pictures above the item push it down as they load, so keep it in view until
+    // they have, unless the visitor starts scrolling on their own
+    const stopFollowing = () => (following = false);
+    subjectPage.addEventListener("wheel", stopFollowing, { once: true, passive: true });
+    subjectPage.addEventListener("touchstart", stopFollowing, { once: true, passive: true });
+    setTimeout(stopFollowing, 4000);
+    subjectContent.querySelectorAll("img, video").forEach((media) => {
+      if (!(card.compareDocumentPosition(media) & Node.DOCUMENT_POSITION_PRECEDING)) return;
+      if (media.tagName === "IMG") media.loading = "eager";
+      media.addEventListener(media.tagName === "IMG" ? "load" : "loadedmetadata", scrollToCard, { once: true });
+    });
+    requestAnimationFrame(() => {
+      scrollToCard();
+      card.classList.remove("is-spotlit");
+      void card.offsetWidth;
+      card.classList.add("is-spotlit");
+    });
   }
 
   function showSubjectPage(period, subject, group) {
@@ -1300,6 +1441,9 @@ if (drawer && subjectPage) {
     activePeriod = period;
     activeSubjectId = subject.id;
     if (group) activeGroupId[period] = group.id;
+    // The open subject's folder is folded out next time the drawer opens
+    expandedFolders.add(period + "/" + (group ? group.id + "/" : "") + subject.id);
+    subjectPage.scrollTop = 0;
     subjectPeriodLabel.textContent = "projekter/" + period + "/" + (group ? group.title.toLowerCase() + "/" : "");
     subjectTitle.textContent = subject.title;
     subjectContent.innerHTML = "";
@@ -1433,8 +1577,17 @@ if (drawer && subjectPage) {
   subjectOpenDrawerBtn.addEventListener("click", () => openDrawer(activePeriod));
 
   document.addEventListener("keydown", (e) => {
+    // "/" jumps to the search field while the drawer is open
+    if (e.key === "/" && drawer.classList.contains("is-open") && document.activeElement !== searchInput) {
+      e.preventDefault();
+      searchInput.focus();
+      return;
+    }
     if (e.key !== "Escape") return;
-    if (pdfLightbox && pdfLightbox.classList.contains("is-open")) {
+    if (document.activeElement === searchInput && searchInput.value) {
+      searchInput.value = "";
+      renderSubjectList(activePeriod, false);
+    } else if (pdfLightbox && pdfLightbox.classList.contains("is-open")) {
       closePdfLightbox();
     } else if (lightbox && lightbox.classList.contains("is-open")) {
       closeLightbox();
