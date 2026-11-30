@@ -1082,6 +1082,19 @@ if (drawer && subjectPage) {
       listView.appendChild(note);
     }
 
+    if (period === "dansk") {
+      const li = document.createElement("li");
+      const present = document.createElement("button");
+      present.type = "button";
+      present.className = "drawer__present";
+      present.innerHTML =
+        icon('<polygon points="5 3 19 12 5 21 5 3"/>') +
+        "<span>Vis alt som slideshow</span><kbd>" + plural(slideCount(), "slide", "slides") + "</kbd>";
+      present.addEventListener("click", startSlideshow);
+      li.appendChild(present);
+      listView.appendChild(li);
+    }
+
     let shownFolders = 0;
     let shownFiles = 0;
 
@@ -1535,6 +1548,14 @@ if (drawer && subjectPage) {
 
   // Show whatever the address points at (after back/forward, a refresh or an edited link)
   function syncWithAddress() {
+    const slide = slideFromHash(location.hash);
+    if (slide >= 0) {
+      hideSubjectPage();
+      if (slideshow.hidden) showSlideshow(slide);
+      else goToSlide(slide);
+      return;
+    }
+    hideSlideshow();
     const entry = findSubjectByHash(location.hash);
     if (entry) showSubjectPage(entry.period, entry.subject, entry.group);
     else if (location.hash.startsWith("#/") || !subjectPage.hidden) hideSubjectPage();
@@ -1699,6 +1720,194 @@ if (drawer && subjectPage) {
         diceFlash.classList.add("is-active");
       }
     }, 1250);
+  });
+
+  // ---------- Slideshow of the Dansk tab ----------
+  // Slide 1 is an overview of every assignment, then one slide per item.
+  const slideshow = document.getElementById("slideshow");
+  const slidesStage = slideshow.querySelector("[data-slides-stage]");
+  const slidesCount = slideshow.querySelector("[data-slides-count]");
+  const slidesProgress = slideshow.querySelector("[data-slides-progress]");
+  const slidesPrev = slideshow.querySelector("[data-slides-prev]");
+  const slidesNext = slideshow.querySelector("[data-slides-next]");
+  const SLIDES_HASH = "#/dansk/slides";
+  let slides = [];
+  let slideIndex = 0;
+
+  function slideCount() {
+    return 1 + PROJECTS.dansk.reduce((sum, folder) => sum + folder.items.length, 0);
+  }
+
+  function buildSlides() {
+    slides = [{ overview: true }];
+    PROJECTS.dansk.forEach((folder, folderIndex) => {
+      folder.firstSlide = slides.length;
+      folder.items.forEach((item, i) =>
+        slides.push({ folder, folderIndex, item, part: i + 1, parts: folder.items.length })
+      );
+    });
+  }
+
+  function renderOverview() {
+    const wrap = document.createElement("div");
+    wrap.className = "slide slide--overview";
+    const title = document.createElement("h2");
+    title.className = "slide__title";
+    title.textContent = "GF1 dansk faglig";
+    const intro = document.createElement("p");
+    intro.className = "slide__intro";
+    intro.textContent = "Mine danskopgaver fra GF1. Vælg en opgave, eller bladr igennem det hele med pilene.";
+    const grid = document.createElement("div");
+    grid.className = "slide__grid";
+    PROJECTS.dansk.forEach((folder, i) => {
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "slide__tile";
+      tile.style.setProperty("--i", i);
+      const num = document.createElement("span");
+      num.className = "slide__tile-num";
+      num.textContent = String(i + 1).padStart(2, "0");
+      const name = document.createElement("span");
+      name.className = "slide__tile-name";
+      name.textContent = folder.title;
+      const types = document.createElement("span");
+      types.className = "slide__tile-types";
+      folder.items.forEach((item) => {
+        const t = document.createElement("span");
+        t.className = "tree-file__icon";
+        t.dataset.type = itemType(item);
+        t.innerHTML = FILE_TYPES[itemType(item)];
+        types.appendChild(t);
+      });
+      tile.append(num, name, types);
+      tile.addEventListener("click", () => goToSlide(folder.firstSlide));
+      grid.appendChild(tile);
+    });
+    wrap.append(title, intro, grid);
+    return wrap;
+  }
+
+  function renderSlide(slide) {
+    const wrap = document.createElement("div");
+    wrap.className = "slide";
+    const card = renderItem(slide.item);
+    card.classList.add("slide__card");
+    // In a slide the PDF is big enough to read and scroll right where it is
+    card.querySelectorAll(".drawer-item__pdf-overlay").forEach((overlay) => overlay.remove());
+    const eyebrow = document.createElement("p");
+    eyebrow.className = "slide__eyebrow";
+    eyebrow.textContent =
+      String(slide.folderIndex + 1).padStart(2, "0") + " · " + slide.folder.title +
+      (slide.parts > 1 ? " (" + slide.part + "/" + slide.parts + ")" : "");
+    const heading = card.querySelector("h4");
+    if (heading) heading.before(eyebrow);
+    else card.prepend(eyebrow);
+    wrap.appendChild(card);
+    return wrap;
+  }
+
+  function showSlide(index, direction) {
+    slideIndex = Math.max(0, Math.min(slides.length - 1, index));
+    const slide = slides[slideIndex];
+    const el = slide.overview ? renderOverview() : renderSlide(slide);
+    el.classList.add(direction < 0 ? "slide--from-left" : "slide--from-right");
+    slidesStage.replaceChildren(el);
+    slidesCount.textContent = slideIndex + 1 + " / " + slides.length;
+    slidesProgress.style.width = ((slideIndex + 1) / slides.length) * 100 + "%";
+    slidesPrev.disabled = slideIndex === 0;
+    slidesNext.disabled = slideIndex === slides.length - 1;
+    const hash = SLIDES_HASH + (slideIndex ? "/" + (slideIndex + 1) : "");
+    if (location.hash !== hash) {
+      try {
+        history.replaceState(history.state, "", hash);
+      } catch (e) {}
+    }
+  }
+
+  function goToSlide(index) {
+    if (index === slideIndex || index < 0 || index >= slides.length) return;
+    showSlide(index, index > slideIndex ? 1 : -1);
+  }
+
+  function slideFromHash(hash) {
+    const match = /^#\/dansk\/slides(?:\/(\d+))?$/.exec(hash);
+    return match ? Math.max(0, (parseInt(match[1], 10) || 1) - 1) : -1;
+  }
+
+  function startSlideshow() {
+    try {
+      history.pushState({ slides: true }, "", SLIDES_HASH);
+    } catch (e) {}
+    showSlideshow(0);
+  }
+
+  function showSlideshow(index) {
+    closeDrawer();
+    buildSlides();
+    if (slideshow.hidden) {
+      slideshow.hidden = false;
+      document.body.classList.add("slides-open");
+    }
+    slideIndex = -1;
+    showSlide(index, 1);
+  }
+
+  function hideSlideshow() {
+    if (slideshow.hidden) return;
+    slideshow.hidden = true;
+    slidesStage.replaceChildren();
+    document.body.classList.remove("slides-open");
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+
+  function closeSlideshow() {
+    if (history.state && history.state.slides) history.back();
+    else {
+      try {
+        history.replaceState(null, "", location.pathname + location.search);
+      } catch (e) {}
+      hideSlideshow();
+    }
+  }
+
+  slidesPrev.addEventListener("click", () => goToSlide(slideIndex - 1));
+  slidesNext.addEventListener("click", () => goToSlide(slideIndex + 1));
+  slideshow.querySelector("[data-slides-close]").addEventListener("click", closeSlideshow);
+  slideshow.querySelector("[data-slides-fullscreen]").addEventListener("click", () => {
+    // The whole page goes fullscreen, so the picture and PDF zoom still show on top
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  });
+
+  // Arrow keys and swipes move between slides; this runs before the page's own Escape handling
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (slideshow.hidden) return;
+      if (lightbox.classList.contains("is-open") || pdfLightbox.classList.contains("is-open")) return;
+      const keys = {
+        ArrowRight: 1, PageDown: 1, " ": 1,
+        ArrowLeft: -1, PageUp: -1,
+      };
+      if (e.key === "Escape") closeSlideshow();
+      else if (e.key === "Home") goToSlide(0);
+      else if (e.key === "End") goToSlide(slides.length - 1);
+      else if (keys[e.key] && !(e.target.closest && e.target.closest("video, input"))) goToSlide(slideIndex + keys[e.key]);
+      else if (e.key === "/") e.preventDefault();
+      else return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    },
+    true
+  );
+
+  let touchX = null;
+  slidesStage.addEventListener("touchstart", (e) => (touchX = e.touches[0].clientX), { passive: true });
+  slidesStage.addEventListener("touchend", (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 50) goToSlide(slideIndex + (dx < 0 ? 1 : -1));
   });
 
   // Opened with a link to a subject (or refreshed on one): show it straight away

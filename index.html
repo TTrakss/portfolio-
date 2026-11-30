@@ -223,6 +223,31 @@
 
   <div class="dice-flash" id="diceFlash" aria-hidden="true"></div>
 
+  <div class="slideshow" id="slideshow" role="dialog" aria-modal="true" aria-label="Slideshow" hidden>
+    <div class="slideshow__bar">
+      <span class="window__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="slideshow__name" data-slides-name>GF1 dansk faglig</span>
+      <span class="slideshow__count" data-slides-count></span>
+      <button type="button" class="slideshow__tool" data-slides-fullscreen aria-label="Fuld skærm" title="Fuld skærm">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+      <button type="button" class="slideshow__tool" data-slides-close aria-label="Luk slideshow" title="Luk (Esc)">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="slideshow__stage" data-slides-stage></div>
+    <button type="button" class="slideshow__nav slideshow__nav--prev" data-slides-prev aria-label="Forrige slide">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button type="button" class="slideshow__nav slideshow__nav--next" data-slides-next aria-label="Næste slide">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <div class="slideshow__footer">
+      <div class="slideshow__progress"><span data-slides-progress></span></div>
+      <span class="slideshow__hint">← → skifter slide · Esc lukker</span>
+    </div>
+  </div>
+
   <div class="lightbox" id="lightbox" aria-hidden="true">
     <button type="button" class="lightbox__close" data-lightbox-close aria-label="Luk">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
