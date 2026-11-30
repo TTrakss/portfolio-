@@ -1904,6 +1904,24 @@ body.subject-open > .footer {
 }
 
 @media (max-width: 480px) {
+  /* Four tabs and the dice need to share a narrow drawer */
+  .drawer__header {
+    padding: 0.8rem 0.6rem 0;
+    gap: 0.4rem;
+  }
+
+  .drawer__tab {
+    padding: 0.5rem 0.55rem 0.6rem;
+  }
+
+  .drawer__random {
+    padding: 0.38rem 0.5rem;
+  }
+
+  .drawer__random-label {
+    display: none;
+  }
+
   .drawer__panel {
     top: 0.5rem;
     right: 0.5rem;

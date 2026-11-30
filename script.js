@@ -874,6 +874,30 @@ const PROJECTS = {
   ],
 };
 
+// GF1 dansk faglig: the Danish assignments collected in one tab. It reuses the
+// items from the other folders (they stay there too), so nothing is stored twice.
+function gf1Items(subjectId, ...titles) {
+  const subject = PROJECTS.gf1.find((s) => s.id === subjectId);
+  if (!subject) return [];
+  return titles.length ? subject.items.filter((item) => titles.includes(item.title)) : subject.items;
+}
+
+PROJECTS.dansk = [
+  { id: "nyhedsartikel", title: "Nyhedsartikel", items: gf1Items("danmark-foer-nu") },
+  { id: "portraetartikel", title: "Portrætartikel", items: gf1Items("kolding", "Portrætartikel: Jesper Buch") },
+  { id: "videoansoegning", title: "Videoansøgning", items: gf1Items("laereplads-vfu", "Video til greyIT") },
+  { id: "ansoegning-cv", title: "Ansøgning + CV", items: gf1Items("laereplads-vfu", "Ansøgning til greyIT", "CV 2026") },
+  { id: "kod-et-eventyr", title: "Kod et eventyr", items: gf1Items("blokprogrammering") },
+  { id: "fuglemanden", title: "Fuglemanden", items: gf1Items("gys") },
+  { id: "kommentar-sundhed", title: "Kommentar på sundhed", items: gf1Items("en-sund-fremtid", "Jeg tager til træning") },
+  { id: "reklame", title: "Reklame", items: gf1Items("min-virksomhed", "Reklamevideo for DrømmeTur") },
+];
+
+// A short text shown at the top of a tab in the drawer
+const TAB_NOTES = {
+  dansk: "GF1 dansk faglig: mine danskopgaver fra GF1 samlet ét sted.",
+};
+
 const drawer = document.getElementById("projectDrawer");
 const subjectPage = document.getElementById("subjectPage");
 
@@ -1050,10 +1074,11 @@ if (drawer && subjectPage) {
     statusPeriod.textContent = period + (group ? "/" + (group.tab || group.title).toLowerCase() : "");
     statusRight.textContent = query ? 'Søger: "' + searchInput.value.trim() + '"' : "DA · UTF-8";
 
-    if (group && group.note) {
+    const noteText = group ? group.note : TAB_NOTES[period];
+    if (noteText) {
       const note = document.createElement("li");
       note.className = "drawer__note";
-      note.textContent = group.note;
+      note.textContent = noteText;
       listView.appendChild(note);
     }
 
@@ -1655,7 +1680,8 @@ if (drawer && subjectPage) {
   const diceFlash = document.getElementById("diceFlash");
 
   randomBtn.addEventListener("click", () => {
-    const allSubjects = allSubjectEntries();
+    // Dansk only repeats items from GF1, so it's left out to keep the odds fair
+    const allSubjects = allSubjectEntries().filter((entry) => entry.period !== "dansk");
     if (!allSubjects.length) return;
 
     randomDice.classList.remove("is-rolling");
