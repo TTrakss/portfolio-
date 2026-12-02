@@ -767,9 +767,9 @@ const PROJECTS = {
             "Vi skulle lave et budget for én måned, som hvis vi flyttede hjemmefra. Jeg fandt rigtige priser på bolig, mad og transport, og mit budget endte med et overskud.",
         },
         {
-          title: "Jeg tager til træning",
+          title: "Kommentar om sundhed",
           pdf: "documents/debatindlaeg-jeg-tager-til-traening.pdf",
-          downloadName: "Jeg tager til træning.pdf",
+          downloadName: "Kommentar om sundhed.pdf",
           description:
             "Det her er mine kommentarer og meninger til et debatindlæg om unge og træning. Jeg skriver, at sociale medier giver unge urealistiske mål for deres krop, og at voksne burde holde mere øje med dem.",
         },
@@ -889,7 +889,7 @@ PROJECTS.dansk = [
   { id: "ansoegning-cv", title: "Ansøgning + CV", items: gf1Items("laereplads-vfu", "Ansøgning til greyIT", "CV 2026") },
   { id: "kod-et-eventyr", title: "Kod et eventyr", items: gf1Items("blokprogrammering") },
   { id: "fuglemanden", title: "Fuglemanden", items: gf1Items("gys") },
-  { id: "kommentar-sundhed", title: "Kommentar på sundhed", items: gf1Items("en-sund-fremtid", "Jeg tager til træning") },
+  { id: "kommentar-sundhed", title: "Kommentar på sundhed", items: gf1Items("en-sund-fremtid", "Kommentar om sundhed") },
   { id: "reklame", title: "Reklame", items: gf1Items("min-virksomhed", "Reklamevideo for DrømmeTur") },
 ];
 
@@ -1302,60 +1302,61 @@ if (drawer && subjectPage) {
       card.appendChild(buildPlaceholder());
     }
 
+    // The text part of a card: what kind of thing it is, the title, the text
+    // split into short paragraphs, an explanation list and the buttons.
+    const body = document.createElement("div");
+    body.className = "drawer-item__body";
+
+    if (!item.text) {
+      const type = itemType(item);
+      const kind = document.createElement("span");
+      kind.className = "drawer-item__kind";
+      kind.dataset.type = type;
+      kind.innerHTML = FILE_TYPES[type] + "<span>" + TYPE_LABELS[type] + "</span>";
+      body.appendChild(kind);
+    }
+
     if (item.title) {
       const heading = document.createElement("h4");
       heading.textContent = item.title;
-      card.appendChild(heading);
+      body.appendChild(heading);
     }
 
     if (item.text) {
       const note = document.createElement("p");
       note.className = "drawer-item__note";
       note.textContent = item.text;
-      card.appendChild(note);
+      body.appendChild(note);
     }
 
     if (item.description) {
-      const desc = document.createElement("p");
-      desc.className = "drawer-item__description";
-      desc.textContent = item.description;
-      card.appendChild(desc);
+      body.appendChild(buildDescription(item.description));
     }
 
-    if (item.pdf) {
-      const linkRow = document.createElement("div");
-      linkRow.className = "drawer-item__pdf-links";
-
-      const link = document.createElement("a");
-      link.href = item.pdf;
-      link.target = "_blank";
-      link.rel = "noopener";
-      link.className = "drawer-item__pdf-link";
-      link.innerHTML = ICONS.external + "Åbn PDF i nyt vindue";
-      linkRow.appendChild(link);
-
-      const downloadLink = document.createElement("a");
-      downloadLink.href = item.pdf;
-      downloadLink.download = item.downloadName || item.pdf.split("/").pop();
-      downloadLink.className = "drawer-item__pdf-link";
-      downloadLink.innerHTML = ICONS.download + "Download PDF";
-      linkRow.appendChild(downloadLink);
-
-      card.appendChild(linkRow);
+    if (item.legend) {
+      const legendWrap = document.createElement("div");
+      legendWrap.className = "drawer-item__legend-wrap";
+      const legendTitle = document.createElement("p");
+      legendTitle.className = "drawer-item__section-title";
+      legendTitle.textContent = "Forklaring";
+      const dl = document.createElement("dl");
+      dl.className = "drawer-item__legend";
+      item.legend.forEach((entry) => {
+        const row = document.createElement("div");
+        const dt = document.createElement("dt");
+        dt.textContent = entry.term;
+        const dd = document.createElement("dd");
+        dd.textContent = entry.definition;
+        row.append(dt, dd);
+        dl.appendChild(row);
+      });
+      legendWrap.append(legendTitle, dl);
+      body.appendChild(legendWrap);
     }
 
-    if (item.site) {
-      const siteLink = document.createElement("a");
-      siteLink.href = item.siteUrl;
-      siteLink.target = "_blank";
-      siteLink.rel = "noopener";
-      siteLink.className = "drawer-item__pdf-link";
-      siteLink.innerHTML = ICONS.external + "Åbn hjemmesiden i nyt vindue";
-      const linkRow = document.createElement("div");
-      linkRow.className = "drawer-item__pdf-links";
-      linkRow.appendChild(siteLink);
-      card.appendChild(linkRow);
-    }
+    // All buttons in one row at the bottom
+    const actions = document.createElement("div");
+    actions.className = "drawer-item__actions";
 
     if (item.cta) {
       const cta = document.createElement("a");
@@ -1367,24 +1368,90 @@ if (drawer && subjectPage) {
       cta.className = "drawer-item__cta";
       cta.textContent = item.cta.label;
       cta.insertAdjacentHTML("beforeend", /^https?:\/\//.test(item.cta.href) ? ICONS.external : ICONS.arrowRight);
-      card.appendChild(cta);
+      actions.appendChild(cta);
     }
 
-    if (item.legend) {
-      const dl = document.createElement("dl");
-      dl.className = "drawer-item__legend";
-      item.legend.forEach((entry) => {
-        const dt = document.createElement("dt");
-        dt.textContent = entry.term;
-        const dd = document.createElement("dd");
-        dd.textContent = entry.definition;
-        dl.appendChild(dt);
-        dl.appendChild(dd);
-      });
-      card.appendChild(dl);
+    if (item.site) {
+      const siteLink = document.createElement("a");
+      siteLink.href = item.siteUrl;
+      siteLink.target = "_blank";
+      siteLink.rel = "noopener";
+      siteLink.className = "drawer-item__action";
+      siteLink.innerHTML = ICONS.external + "Åbn hjemmesiden i nyt vindue";
+      actions.appendChild(siteLink);
     }
+
+    if (item.pdf) {
+      const link = document.createElement("a");
+      link.href = item.pdf;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.className = "drawer-item__action";
+      link.innerHTML = ICONS.external + "Åbn PDF";
+      actions.appendChild(link);
+
+      const downloadLink = document.createElement("a");
+      downloadLink.href = item.pdf;
+      downloadLink.download = item.downloadName || item.pdf.split("/").pop();
+      downloadLink.className = "drawer-item__action";
+      downloadLink.innerHTML = ICONS.download + "Download";
+      actions.appendChild(downloadLink);
+    }
+
+    if (actions.children.length) body.appendChild(actions);
+    card.appendChild(body);
 
     return card;
+  }
+
+  const TYPE_LABELS = {
+    image: "Billede",
+    video: "Video",
+    pdf: "PDF",
+    site: "Hjemmeside",
+    table: "Tabel",
+    text: "Tekst",
+  };
+
+  // Long texts are split into short paragraphs, and very long ones fold in
+  // behind a "Læs mere" button so the card stays easy to look at.
+  function buildDescription(text) {
+    const wrap = document.createElement("div");
+    wrap.className = "drawer-item__description";
+    // Split after . ! or ? when the next sentence starts with a capital letter (so "1.499 kr. om" stays whole)
+    const sentences = text.split(/(?<=[.!?])\s+(?=[A-ZÆØÅ"”])/);
+    const paragraphs = [];
+    let current = "";
+    sentences.forEach((sentence) => {
+      if (current && (current + " " + sentence).length > 260) {
+        paragraphs.push(current);
+        current = sentence;
+      } else {
+        current = current ? current + " " + sentence : sentence;
+      }
+    });
+    if (current) paragraphs.push(current);
+
+    paragraphs.forEach((para, i) => {
+      const p = document.createElement("p");
+      p.textContent = para;
+      if (i > 0 && text.length > 420) p.classList.add("is-extra");
+      wrap.appendChild(p);
+    });
+
+    if (text.length > 420 && paragraphs.length > 1) {
+      wrap.classList.add("is-collapsed");
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "drawer-item__more";
+      more.textContent = "Læs mere";
+      more.addEventListener("click", () => {
+        const collapsed = wrap.classList.toggle("is-collapsed");
+        more.textContent = collapsed ? "Læs mere" : "Vis mindre";
+      });
+      wrap.appendChild(more);
+    }
+    return wrap;
   }
 
   function buildPlaceholder(text = "Billedet er endnu ikke lagt op") {
@@ -1799,9 +1866,7 @@ if (drawer && subjectPage) {
     eyebrow.textContent =
       String(slide.folderIndex + 1).padStart(2, "0") + " · " + slide.folder.title +
       (slide.parts > 1 ? " (" + slide.part + "/" + slide.parts + ")" : "");
-    const heading = card.querySelector("h4");
-    if (heading) heading.before(eyebrow);
-    else card.prepend(eyebrow);
+    (card.querySelector(".drawer-item__body") || card).prepend(eyebrow);
     wrap.appendChild(card);
     return wrap;
   }
