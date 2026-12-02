@@ -2502,40 +2502,6 @@ body.slides-open {
   -webkit-box-orient: vertical;
 }
 
-/* Overview page: each project with all of its things underneath */
-.all-projects__group {
-  margin-bottom: 1.6rem;
-}
-
-.all-projects__group-head {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin: 0 0 0.75rem;
-  padding: 0.3rem 0.6rem 0.3rem 0.4rem;
-  appearance: none;
-  background: none;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.all-projects__group-head svg {
-  width: 1.05rem;
-  height: 1.05rem;
-  color: var(--yellow);
-}
-
-.all-projects__group-head:hover {
-  background: var(--bg-soft);
-  border-color: var(--border);
-}
-
 /* Video preview on a card */
 .file-card__media {
   position: relative;

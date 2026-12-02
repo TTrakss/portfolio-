@@ -1730,36 +1730,13 @@ if (drawer && subjectPage) {
       count.className = "all-projects__count";
       count.textContent = plural(entries.length, "projekt", "projekter") + " · " + things + " ting";
       heading.append(PERIOD_NAMES[period], count);
-      section.appendChild(heading);
-
-      // Every project gets a small heading with all of its things underneath
-      entries.forEach((e) => {
-        const group = document.createElement("div");
-        group.className = "all-projects__group";
-        const groupHead = document.createElement("button");
-        groupHead.type = "button";
-        groupHead.className = "all-projects__group-head";
-        groupHead.innerHTML = SUBJECT_ICON;
-        const name = document.createElement("span");
-        name.textContent = e.subject.title;
-        const n = document.createElement("span");
-        n.className = "drawer__subject-count";
-        n.textContent = e.subject.items.length;
-        groupHead.append(name, n);
-        groupHead.addEventListener("click", () => openSubjectPage(e.period, e.subject, e.group));
-
-        const grid = document.createElement("div");
-        grid.className = "project-files";
-        e.subject.items.forEach((item, i) => grid.appendChild(buildItemCard(e.period, e.subject, e.group, item, i)));
-        if (!e.subject.items.length) {
-          const empty = document.createElement("p");
-          empty.className = "drawer__empty";
-          empty.textContent = "Tom indtil videre.";
-          grid.appendChild(empty);
-        }
-        group.append(groupHead, grid);
-        section.appendChild(group);
-      });
+      // Every thing in one continuous grid, in the same order as in the portfolio
+      const grid = document.createElement("div");
+      grid.className = "project-files";
+      entries.forEach((e) =>
+        e.subject.items.forEach((item, i) => grid.appendChild(buildItemCard(e.period, e.subject, e.group, item, i)))
+      );
+      section.append(heading, grid);
       wrap.appendChild(section);
     });
     subjectContent.appendChild(wrap);
@@ -1852,6 +1829,12 @@ if (drawer && subjectPage) {
       media.appendChild(t);
     }
     card.appendChild(media);
+
+    // Which project it belongs to, at the bottom of the card
+    const caption = document.createElement("span");
+    caption.className = "file-card__subject";
+    caption.textContent = "// " + subject.title;
+    card.appendChild(caption);
 
     card.addEventListener("click", () => openSubjectPage(period, subject, group, index));
     return card;
