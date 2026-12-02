@@ -1315,15 +1315,6 @@ if (drawer && subjectPage) {
     const body = document.createElement("div");
     body.className = "drawer-item__body";
 
-    if (!item.text) {
-      const type = itemType(item);
-      const kind = document.createElement("span");
-      kind.className = "drawer-item__kind";
-      kind.dataset.type = type;
-      kind.innerHTML = FILE_TYPES[type] + "<span>" + TYPE_LABELS[type] + "</span>";
-      body.appendChild(kind);
-    }
-
     if (item.title) {
       const heading = document.createElement("h4");
       heading.textContent = item.title;
@@ -1411,15 +1402,6 @@ if (drawer && subjectPage) {
 
     return card;
   }
-
-  const TYPE_LABELS = {
-    image: "Billede",
-    video: "Video",
-    pdf: "PDF",
-    site: "Hjemmeside",
-    table: "Tabel",
-    text: "Tekst",
-  };
 
   // Long texts are split into short paragraphs, and very long ones fold in
   // behind a "Læs mere" button so the card stays easy to look at.
@@ -1587,20 +1569,12 @@ if (drawer && subjectPage) {
     window.scrollTo(0, 0);
   }
 
-  // Cards sit two per row. A card left alone in its row (an odd one out before a
-  // full width card, or at the end) stretches across the row instead of leaving
-  // an empty half, with its picture on the left and the text on the right.
+  // One item per row, stacked under each other, each with its picture on the
+  // left and the text on the right (full width items like websites stay as they are)
   function widenLoneCards() {
-    let row = [];
-    const finishRow = () => {
-      if (row.length % 2 === 1) row[row.length - 1].classList.add("drawer-item--wide");
-      row = [];
-    };
-    [...subjectContent.children].forEach((card) => {
-      if (card.classList.contains("drawer-item--full")) finishRow();
-      else row.push(card);
+    subjectContent.querySelectorAll(".drawer-item:not(.drawer-item--full)").forEach((card) => {
+      card.classList.add("drawer-item--wide");
     });
-    finishRow();
   }
 
   // Tilbage (and Escape) go back to the front page
@@ -1634,6 +1608,10 @@ if (drawer && subjectPage) {
       return;
     }
     hideSlideshow();
+    if (location.hash === ALL_HASH) {
+      showAllProjects();
+      return;
+    }
     const entry = findSubjectByHash(location.hash);
     if (entry) showSubjectPage(entry.period, entry.subject, entry.group);
     else if (location.hash.startsWith("#/") || !subjectPage.hidden) hideSubjectPage();
@@ -1642,57 +1620,129 @@ if (drawer && subjectPage) {
   window.addEventListener("popstate", syncWithAddress);
   window.addEventListener("hashchange", syncWithAddress);
 
-  // A few projects pinned on the front page as file windows
+  // A project shown as a little window: a readable name in the title bar, a
+  // picture (or the icons of what's inside, when there is no picture) and the folder.
+  function buildProjectCard(period, subject, group, name) {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "file-card";
+    card.setAttribute("aria-label", "Åbn " + subject.title);
+
+    const bar = document.createElement("span");
+    bar.className = "window__bar";
+    bar.innerHTML = '<span class="window__dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+    const title = document.createElement("span");
+    title.className = "window__name file-card__name";
+    title.textContent = name || subject.title;
+    bar.appendChild(title);
+    card.appendChild(bar);
+
+    const media = document.createElement("span");
+    media.className = "file-card__media";
+    const cover = subject.items.find((item) => item.image);
+    if (cover) {
+      const img = document.createElement("img");
+      img.src = cover.image;
+      img.alt = "";
+      img.loading = "lazy";
+      media.appendChild(img);
+    } else {
+      // No picture: show the icons of the things inside instead
+      media.classList.add("file-card__media--icons");
+      const types = [...new Set(subject.items.map(itemType))];
+      if (!types.length) types.push("text");
+      types.forEach((type) => {
+        const t = document.createElement("span");
+        t.className = "tree-file__icon";
+        t.dataset.type = type;
+        t.innerHTML = FILE_TYPES[type];
+        media.appendChild(t);
+      });
+    }
+    card.appendChild(media);
+
+    const caption = document.createElement("span");
+    caption.className = "file-card__subject";
+    const count = subject.items.length;
+    caption.textContent = name
+      ? "// " + subject.title
+      : "// " + (count ? count + " ting" : "tom indtil videre");
+    card.appendChild(caption);
+
+    card.addEventListener("click", () => openSubjectPage(period, subject, group));
+    return card;
+  }
+
+  // A few projects pinned on the front page
   const FEATURED = [
-    { period: "gf1", subject: "kolding", file: "spiderman_kolding" },
-    { period: "gf1", subject: "blokprogrammering", file: "sanin_benzin" },
-    { period: "gf1", subject: "innovation", file: "the_pisker" },
-    { period: "gf1", subject: "intro", file: "intro_plakat" },
+    { period: "gf1", subject: "kolding", name: "Spiderman i Kolding" },
+    { period: "gf1", subject: "blokprogrammering", name: "Sanin Benzin" },
+    { period: "gf1", subject: "innovation", name: "The Pisker" },
+    { period: "gf1", subject: "intro", name: "Introplakat" },
   ];
 
   const featuredWrap = document.getElementById("featuredProjects");
   if (featuredWrap) {
     FEATURED.forEach((entry) => {
       const subject = (PROJECTS[entry.period] || []).find((s) => s.id === entry.subject);
-      const cover = subject && subject.items.find((item) => item.image);
-      if (!cover) return;
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "file-card";
-      card.setAttribute("aria-label", "Åbn " + subject.title);
-
-      const bar = document.createElement("span");
-      bar.className = "window__bar";
-      bar.innerHTML = '<span class="window__dots" aria-hidden="true"><i></i><i></i><i></i></span>';
-      const name = document.createElement("span");
-      name.className = "window__name";
-      // Works for normal paths and for the data URIs in the offline build
-      const ext = cover.image.match(/\.\w+$/) || cover.image.match(/^data:image\/(\w+)/);
-      name.innerHTML =
-        '<span class="file-card__name"></span><span class="file-card__ext"></span>';
-      name.firstChild.textContent = entry.file;
-      name.lastChild.textContent = ext ? (ext[1] ? "." + ext[1].replace("jpeg", "jpg") : ext[0]) : "";
-      bar.appendChild(name);
-      card.appendChild(bar);
-
-      const media = document.createElement("span");
-      media.className = "file-card__media";
-      const img = document.createElement("img");
-      img.src = cover.image;
-      img.alt = "";
-      img.loading = "lazy";
-      media.appendChild(img);
-      card.appendChild(media);
-
-      const caption = document.createElement("span");
-      caption.className = "file-card__subject";
-      caption.textContent = "// " + subject.title;
-      card.appendChild(caption);
-
-      card.addEventListener("click", () => openSubjectPage(entry.period, subject));
-      featuredWrap.appendChild(card);
+      if (subject) featuredWrap.appendChild(buildProjectCard(entry.period, subject, null, entry.name));
     });
   }
+
+  // ---------- "Alle mine projekter": every folder as a card, on its own page ----------
+  const ALL_HASH = "#/alle";
+  const PERIOD_NAMES = { gf1: "GF1", gf2: "GF2", fritid: "Fritid" };
+
+  function openAllProjects() {
+    if (location.hash !== ALL_HASH) {
+      const depth = ((history.state && history.state.subjectDepth) || 0) + 1;
+      try {
+        history.pushState({ subjectDepth: depth }, "", ALL_HASH);
+      } catch (e) {}
+    }
+    showAllProjects();
+  }
+
+  function showAllProjects() {
+    closeDrawer();
+    if (shownHash === ALL_HASH && !subjectPage.hidden) return;
+    if (subjectPage.hidden) frontPageScroll = window.scrollY;
+    shownHash = ALL_HASH;
+    activeSubjectId = null;
+    subjectPeriodLabel.textContent = "projekter/";
+    subjectTitle.textContent = "Alle mine projekter";
+    subjectContent.innerHTML = "";
+
+    const wrap = document.createElement("div");
+    wrap.className = "all-projects";
+    // Dansk only repeats GF1, so it isn't listed again here
+    ["gf1", "gf2", "fritid"].forEach((period) => {
+      const entries = allSubjectEntries().filter((e) => e.period === period);
+      if (!entries.length) return;
+      const section = document.createElement("section");
+      section.className = "all-projects__section";
+      const heading = document.createElement("h3");
+      heading.className = "all-projects__heading";
+      heading.innerHTML = '<span class="section__num">//</span>';
+      heading.append(PERIOD_NAMES[period], Object.assign(document.createElement("span"), {
+        className: "all-projects__count",
+        textContent: entries.length + (entries.length === 1 ? " projekt" : " projekter"),
+      }));
+      const grid = document.createElement("div");
+      grid.className = "project-files";
+      entries.forEach((e) => grid.appendChild(buildProjectCard(e.period, e.subject, e.group)));
+      section.append(heading, grid);
+      wrap.appendChild(section);
+    });
+    subjectContent.appendChild(wrap);
+
+    subjectPage.hidden = false;
+    subjectPage.scrollTop = 0;
+    document.body.classList.add("subject-open");
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll("[data-open-all]").forEach((btn) => btn.addEventListener("click", openAllProjects));
 
   document.querySelectorAll("[data-open-drawer]").forEach((btn) => {
     btn.addEventListener("click", () => openDrawer());

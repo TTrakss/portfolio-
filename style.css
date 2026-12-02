@@ -1460,7 +1460,7 @@ body.subject-open > .footer {
 
 .subject-page__content {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 1.5rem;
 }
@@ -1554,32 +1554,6 @@ body.subject-open > .footer {
 .drawer-item__body > * {
   max-width: 100%;
 }
-
-.drawer-item__kind {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.12rem 0.55rem;
-  border-radius: 999px;
-  background: var(--bg-soft);
-  color: var(--comment);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.drawer-item__kind .icon {
-  width: 0.8rem;
-  height: 0.8rem;
-}
-
-.drawer-item__kind[data-type="image"] { color: var(--green); }
-.drawer-item__kind[data-type="video"] { color: var(--pink); }
-.drawer-item__kind[data-type="pdf"] { color: var(--orange); }
-.drawer-item__kind[data-type="site"] { color: var(--blue); }
-.drawer-item__kind[data-type="table"] { color: var(--yellow); }
 
 .drawer-item h4 {
   margin: 0;
@@ -2441,4 +2415,89 @@ body.slides-open {
   .slideshow__hint {
     display: none;
   }
+}
+
+/* A PDF in a stacked row gets a bit more height to read in */
+.drawer-item--wide .drawer-item__pdf {
+  height: 460px;
+}
+
+/* Project cards: readable name in the title bar */
+.file-card__name {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Cards without a picture show the icons of what's inside */
+.file-card__media--icons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  aspect-ratio: 4 / 3;
+  background:
+    radial-gradient(circle at 30% 25%, var(--accent-soft), transparent 60%),
+    var(--bg-soft);
+}
+
+.file-card__media--icons .tree-file__icon {
+  width: 2.4rem;
+  height: 2.4rem;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.file-card:hover .file-card__media--icons .tree-file__icon {
+  transform: translateY(-4px) scale(1.08);
+}
+
+.file-card__media--icons .tree-file__icon[data-type="image"] { color: var(--green); }
+.file-card__media--icons .tree-file__icon[data-type="video"] { color: var(--pink); }
+.file-card__media--icons .tree-file__icon[data-type="pdf"] { color: var(--orange); }
+.file-card__media--icons .tree-file__icon[data-type="site"] { color: var(--blue); }
+.file-card__media--icons .tree-file__icon[data-type="text"] { color: var(--comment); }
+
+/* The "see all projects" button under the pinned cards */
+.projects-more {
+  display: flex;
+  justify-content: center;
+  margin: -0.75rem 0 2rem;
+}
+
+/* The "Alle mine projekter" page */
+.all-projects {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+.all-projects__heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+}
+
+.all-projects__count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--comment);
+}
+
+.all-projects .project-files {
+  margin-bottom: 0;
+}
+
+/* Long names may use two lines; every bar keeps the same height so pictures line up */
+.file-card .window__bar {
+  min-height: 3.05rem;
+}
+
+.file-card .window__name {
+  white-space: normal;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
