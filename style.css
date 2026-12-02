@@ -708,29 +708,6 @@ main {
   color: var(--comment);
 }
 
-/* Terminal box */
-.terminal__body {
-  padding: 1.1rem 1.25rem 1.4rem;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-}
-
-.terminal__body p {
-  margin: 0 0 0.35rem;
-}
-
-.terminal__out {
-  color: var(--blue);
-}
-
-.terminal__text {
-  color: var(--muted);
-  margin-top: 0.9rem !important;
-  margin-bottom: 1.2rem !important;
-  font-family: var(--font-body);
-  font-size: 1rem;
-}
-
 /* Contact cards */
 .contact-list {
   list-style: none;
@@ -2460,7 +2437,7 @@ body.slides-open {
 .projects-more {
   display: flex;
   justify-content: center;
-  margin: -0.75rem 0 2rem;
+  margin: 0.5rem 0 0;
 }
 
 /* The "Alle mine projekter" page */
