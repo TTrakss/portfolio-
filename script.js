@@ -631,6 +631,8 @@ const PROJECTS = {
         {
           title: "Artikel om filmen Kongelig affære",
           image: "images/projects/kongelig-affaere.jpg",
+          description:
+            "Artiklen er lavet som en avis fra 1772 og handler om filmen Kongelig affære. Den fortæller, at dronningen har været utro mod kongen med Struensee, og at kongens datter i virkeligheden er Struensees barn. Nu er kongen rasende: Struensee skal henrettes, og dronningen bliver sendt tilbage til England.",
         },
         {
           title: "Farvekodet analyse af artiklens opbygning",
@@ -657,6 +659,8 @@ const PROJECTS = {
           title: "Portrætartikel: Jesper Buch",
           pdf: "documents/portraet-jesper-buch.pdf",
           downloadName: "Portrætartikel Jesper Buch.pdf",
+          description:
+            "Portrætartiklen handler om Jesper Buch fra Vamdrup, som gik fra kælderiværksætter til en af Danmarks mest kendte investorer. Den fortæller, hvordan han fik idéen til Just Eat i år 2000, og hvorfor han er kendt fra Løvens Hule. Der er også en faktaboks og et afsnit om hans datter Fie Buch, som også ville starte sin egen virksomhed.",
         },
         {
           title: "Mit projekt om Kolding: et Spiderman svingespil",
