@@ -613,6 +613,7 @@ const PROJECTS = {
       items: [
         {
           title: "Pitch en farve: Royal blå",
+          thumb: "images/thumbs/video-royal-blaa.webp",
           video: "videos/royal-blaa.mp4",
           description: "Vi skulle vælge en tilfældig farve og pitche den.",
         },
@@ -658,6 +659,7 @@ const PROJECTS = {
       items: [
         {
           title: "Portrætartikel: Jesper Buch",
+          thumb: "images/thumbs/portraet-jesper-buch.webp",
           pdf: "documents/portraet-jesper-buch.pdf",
           downloadName: "Portrætartikel Jesper Buch.pdf",
           description:
@@ -688,6 +690,7 @@ const PROJECTS = {
       items: [
         {
           title: "Ansøgning til greyIT",
+          thumb: "images/thumbs/ansogning-greyit.webp",
           pdf: "documents/ansogning-greyit.pdf",
           downloadName: "Ansøgning til greyIT.pdf",
           description:
@@ -695,17 +698,20 @@ const PROJECTS = {
         },
         {
           title: "CV 2026",
+          thumb: "images/thumbs/cv-2026.webp",
           pdf: "documents/cv-2026.pdf",
           downloadName: "CV 2026.pdf",
           description: "Mit CV hører sammen med ansøgningen. Det viser min skole, mine sprog, hvad jeg har lavet før, og hvad jeg er god til.",
         },
         {
           title: "Video til greyIT",
+          thumb: "images/thumbs/video-greyit-video.webp",
           video: "videos/greyit-video.mp4",
           description: "Vi skulle lave en videoansøgning. Min er til greyIT, og i videoen præsenterer jeg mig selv.",
         },
         {
           title: "Praktik hos greyIT",
+          thumb: "images/thumbs/praktik-greyit.webp",
           text: "Jeg kom i praktik hos greyIT i 3 dage.",
         },
       ],
@@ -728,6 +734,7 @@ const PROJECTS = {
       items: [
         {
           title: "Video om arbejdspladskultur",
+          thumb: "images/thumbs/video-arbejdspladskultur.webp",
           video: "videos/arbejdspladskultur.mp4",
           description:
             "Vi skulle være én, der filmede, én, der stoppede konflikten, og to, der skulle diskutere noget kontroversielt, så de blev uvenner.",
@@ -759,6 +766,7 @@ const PROJECTS = {
       items: [
         {
           title: "Ud over rampen",
+          thumb: "images/thumbs/video-en-sund-fremtid.webp",
           video: "videos/en-sund-fremtid.mp4",
         },
       ],
@@ -769,6 +777,7 @@ const PROJECTS = {
       items: [
         {
           title: "Budget: Flyt hjemmefra",
+          thumb: "images/thumbs/flyt-hjemmefra-budget.webp",
           pdf: "documents/flyt-hjemmefra-budget.pdf",
           downloadName: "Flyt hjemmefra budget.pdf",
           description:
@@ -776,6 +785,7 @@ const PROJECTS = {
         },
         {
           title: "Kommentar om sundhed",
+          thumb: "images/thumbs/debatindlaeg-jeg-tager-til-traening.webp",
           pdf: "documents/debatindlaeg-jeg-tager-til-traening.pdf",
           downloadName: "Kommentar om sundhed.pdf",
           description:
@@ -795,6 +805,7 @@ const PROJECTS = {
         },
         {
           title: "Fuglemanden: analyse",
+          thumb: "images/thumbs/fuglemanden-analyse.webp",
           pdf: "documents/fuglemanden-analyse.pdf",
           downloadName: "Fuglemanden analyse.pdf",
           description:
@@ -808,6 +819,7 @@ const PROJECTS = {
       items: [
         {
           title: "EliteTransit",
+          thumb: "images/thumbs/elitetransit-min-virksomhed.webp",
           pdf: "documents/elitetransit-min-virksomhed.pdf",
           downloadName: "EliteTransit.pdf",
           description:
@@ -815,6 +827,7 @@ const PROJECTS = {
         },
         {
           title: "Reklamevideo for DrømmeTur",
+          thumb: "images/thumbs/video-elitetransit-reklame.webp",
           video: "videos/elitetransit-reklame.mp4",
           description:
             "Vi skulle lave en reklame for vores virksomhed. Sanin og jeg lavede en video for appen DrømmeTur, som viser bilerne, hvordan appen virker, og hvad det koster.",
@@ -833,6 +846,7 @@ const PROJECTS = {
         },
         {
           title: "vilaverhjemmesider",
+          thumb: "images/thumbs/vilaverhjemmesider.webp",
           site: "kunde/vilaverhjemmesider.html",
           fullWidth: true,
           description:
@@ -840,6 +854,7 @@ const PROJECTS = {
         },
         {
           title: "vilaverhjemmesider (organisk version)",
+          thumb: "images/thumbs/vilaverhjemmesider_organisk.webp",
           site: "kunde/vilaverhjemmesider_organisk.html",
           fullWidth: true,
           description:
@@ -847,6 +862,7 @@ const PROJECTS = {
         },
         {
           title: "Vranderup Zoo",
+          thumb: "images/thumbs/vranderup_zoo.webp",
           site: "kunde/vranderup_zoo.html",
           fullWidth: true,
           description:
@@ -1751,25 +1767,12 @@ if (drawer && subjectPage) {
   // and everything else shows its icon. Clicking jumps straight to that thing.
   const previewItems = new WeakMap();
 
-  // Videos are only loaded once their card scrolls into view
+  // A video is only loaded the first time its card is hovered
   function loadPreview(video) {
     const item = previewItems.get(video);
     if (!item || video.getAttribute("src")) return;
     video.src = item.video;
   }
-
-  const previewObserver =
-    "IntersectionObserver" in window
-      ? new IntersectionObserver(
-          (entries) =>
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              previewObserver.unobserve(entry.target);
-              loadPreview(entry.target);
-            }),
-          { rootMargin: "300px" }
-        )
-      : null;
 
   function buildItemCard(period, subject, group, item, index) {
     const type = itemType(item);
@@ -1789,37 +1792,34 @@ if (drawer && subjectPage) {
 
     const media = document.createElement("span");
     media.className = "file-card__media";
-    if (type === "image") {
-      const img = document.createElement("img");
-      img.src = item.image;
-      img.alt = "";
-      img.loading = "lazy";
-      media.appendChild(img);
-    } else if (type === "video") {
+    if (type === "video") {
+      // A still picture from the video; the video itself is only loaded and
+      // played (without sound) while you hover the card
       const video = document.createElement("video");
       video.className = "file-card__video";
       video.muted = true;
       video.loop = true;
       video.playsInline = true;
-      video.preload = "metadata";
+      video.preload = "none";
+      if (item.thumb) video.poster = item.thumb;
       previewItems.set(video, item);
-      // Show a frame a little way in, not the (often black) very first one
-      const showFrame = () => {
-        if (video.paused && video.currentTime === 0) video.currentTime = Math.min(1, (video.duration || 4) / 4);
-      };
-      video.addEventListener("loadedmetadata", showFrame);
-      video.addEventListener("loadeddata", showFrame);
       card.addEventListener("pointerenter", () => {
         loadPreview(video);
         video.play().catch(() => {});
       });
       card.addEventListener("pointerleave", () => video.pause());
-      if (previewObserver) previewObserver.observe(video);
-      else loadPreview(video);
       const badge = document.createElement("span");
       badge.className = "file-card__play";
       badge.innerHTML = icon('<polygon points="6 4 20 12 6 20 6 4"/>');
       media.append(video, badge);
+    } else if (type === "image" || item.thumb) {
+      // PDFs, websites and texts use a small picture made for them (first page, screenshot, logo)
+      const img = document.createElement("img");
+      img.src = item.thumb || item.image;
+      img.alt = "";
+      img.loading = "lazy";
+      if (item.thumb) img.className = "file-card__thumb";
+      media.appendChild(img);
     } else {
       media.classList.add("file-card__media--icons");
       const t = document.createElement("span");
