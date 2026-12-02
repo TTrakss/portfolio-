@@ -632,12 +632,12 @@ const PROJECTS = {
           title: "Artikel om filmen Kongelig affære",
           image: "images/projects/kongelig-affaere.jpg",
           description:
-            "Artiklen er lavet som en avis fra 1772 og handler om filmen Kongelig affære. Den fortæller, at dronningen har været utro mod kongen med Struensee, og at kongens datter i virkeligheden er Struensees barn. Nu er kongen rasende: Struensee skal henrettes, og dronningen bliver sendt tilbage til England.",
+            "Vi skulle skrive en nyhedsartikel om filmen Kongelig affære, som om den stod i avisen i 1772. Min artikel handler om, at dronningen har været utro med Struensee, og at kongen nu straffer dem begge.",
         },
         {
           title: "Farvekodet analyse af artiklens opbygning",
           image: "images/projects/kongelig-affaere-annoteret.png",
-          description: "Her har jeg farvekodet artiklens dele, så man kan se, hvor fx rubrik, manchet og brødtekst er.",
+          description: "Bagefter farvekodede jeg min artikel, så man kan se, hvor de forskellige dele er, fx rubrik, manchet og brødtekst.",
           legend: [
             { term: "Rubrik", definition: "Den store, fede hovedoverskrift øverst på artiklen." },
             { term: "Byline", definition: "Infolinjen med dato, kategori og afsender." },
@@ -661,7 +661,7 @@ const PROJECTS = {
           pdf: "documents/portraet-jesper-buch.pdf",
           downloadName: "Portrætartikel Jesper Buch.pdf",
           description:
-            "Portrætartiklen handler om Jesper Buch fra Vamdrup, som gik fra kælderiværksætter til en af Danmarks mest kendte investorer. Den fortæller, hvordan han fik idéen til Just Eat i år 2000, og hvorfor han er kendt fra Løvens Hule. Der er også en faktaboks og et afsnit om hans datter Fie Buch, som også ville starte sin egen virksomhed.",
+            "Vi skulle skrive en portrætartikel om en kendt person. Jeg valgte Jesper Buch, som startede Just Eat og er med i Løvens Hule. Artiklen fortæller om hans liv, og der er også en faktaboks og lidt om hans datter Fie.",
         },
         {
           title: "Mit projekt om Kolding: et Spiderman svingespil",
@@ -691,18 +691,18 @@ const PROJECTS = {
           pdf: "documents/ansogning-greyit.pdf",
           downloadName: "Ansøgning til greyIT.pdf",
           description:
-            "Min ansøgning om en praktikplads hos greyIT. Jeg fortæller, hvorfor jeg vil være datatekniker, og hvad jeg har lavet med kode og computere.",
+            "Vi skulle skrive en rigtig ansøgning. Jeg søgte praktik hos greyIT og fortæller, hvorfor jeg vil være datatekniker, og hvad jeg har lavet med kode og computere.",
         },
         {
           title: "CV 2026",
           pdf: "documents/cv-2026.pdf",
           downloadName: "CV 2026.pdf",
-          description: "Mit CV med min skole, mine sprog, hvad jeg har lavet før, og hvad jeg er god til.",
+          description: "Mit CV hører sammen med ansøgningen. Det viser min skole, mine sprog, hvad jeg har lavet før, og hvad jeg er god til.",
         },
         {
           title: "Video til greyIT",
           video: "videos/greyit-video.mp4",
-          description: "En videoansøgning til greyIT, hvor jeg præsenterer mig selv.",
+          description: "Vi skulle lave en videoansøgning. Min er til greyIT, og i videoen præsenterer jeg mig selv.",
         },
         {
           title: "Praktik hos greyIT",
@@ -743,13 +743,13 @@ const PROJECTS = {
           image: "images/projects/sanin-benzin.png",
           cta: { label: "Spil det på Scratch", href: "https://scratch.mit.edu/projects/1391909730/" },
           description:
-            "Der var engang en modig helt ved navn Sanin, som boede på sin rumbase. En dag stjal den onde skurk Torben alt rumskibets benzin. Sanin kiggede på regningen og blev meget sur over, at det var over 100 liter benzin med de nye priser! Han vidste, at han måtte rejse ud i det store, mørke rum for at finde benzinen. Sanin fløj ud i den første del af rummet. Her skulle han lede efter en gemt knap, som var gemt i rummet. Da han fandt knappen og trykkede på den, blev han teleporteret tættere på Torbens base. Derefter kom han til det næste sted, hvor han igen skulle finde en skjult knap. Da knappen blev fundet, teleporterede den ham endnu tættere på Torbens base. Til sidst fandt han den sidste hemmelige knap lige uden for Torbens hule. Knappen teleporterede ham direkte ind til hulen, hvor den store bossfight mod Torben ventede. Sanin vandt kampen, fik sin dyrebare benzin tilbage og fløj glad og stolt hjem til rumbasen.",
+            "Vi skulle kode et eventyr i Scratch. Mit hedder Sanin Benzin og handler om helten Sanin, som skal hente sin benzin tilbage fra skurken Torben. Her er historien.\n\nDer var engang en modig helt ved navn Sanin, som boede på sin rumbase. En dag stjal den onde skurk Torben alt rumskibets benzin. Sanin kiggede på regningen og blev meget sur over, at det var over 100 liter benzin med de nye priser! Han vidste, at han måtte rejse ud i det store, mørke rum for at finde benzinen. Sanin fløj ud i den første del af rummet. Her skulle han lede efter en gemt knap, som var gemt i rummet. Da han fandt knappen og trykkede på den, blev han teleporteret tættere på Torbens base. Derefter kom han til det næste sted, hvor han igen skulle finde en skjult knap. Da knappen blev fundet, teleporterede den ham endnu tættere på Torbens base. Til sidst fandt han den sidste hemmelige knap lige uden for Torbens hule. Knappen teleporterede ham direkte ind til hulen, hvor den store bossfight mod Torben ventede. Sanin vandt kampen, fik sin dyrebare benzin tilbage og fløj glad og stolt hjem til rumbasen.",
         },
         {
           title: "Flowchart til Sanin Benzin",
           image: "images/projects/sanin-benzin-flowchart.png",
           description:
-            "Flowchartet passer til Scratchspillet og viser, hvordan spillet hænger sammen: fra benzinen bliver stjålet, gennem knapperne der teleporterer Sanin tættere på Torbens hule, til bossfighten. Ved hulevagten kan man vælge at slås eller betale med guldmønter, og taber man kampen, starter man forfra.",
+            "Inden jeg kodede spillet, lavede jeg et flowchart, der viser, hvordan det hænger sammen: knapperne, der teleporterer Sanin, hulevagten, hvor man kan slås eller betale med guldmønter, og bossfighten mod Torben. Taber man, starter man forfra.",
         },
       ],
     },
@@ -779,7 +779,7 @@ const PROJECTS = {
           pdf: "documents/debatindlaeg-jeg-tager-til-traening.pdf",
           downloadName: "Kommentar om sundhed.pdf",
           description:
-            "Det her er mine kommentarer og meninger til et debatindlæg om unge og træning. Jeg skriver, at sociale medier giver unge urealistiske mål for deres krop, og at voksne burde holde mere øje med dem.",
+            "Vi skulle kommentere et debatindlæg om unge og træning. Jeg skriver, at sociale medier giver unge urealistiske mål for deres krop, og at voksne burde holde mere øje med dem.",
         },
       ],
     },
@@ -791,14 +791,14 @@ const PROJECTS = {
           title: "Plakat: Fuglemanden",
           image: "images/projects/fuglemanden-plakat.webp",
           description:
-            "Det er en plakat om gyseren Fuglemanden af Sarah Engell. Titlen er skrevet med røde bogstaver, der ligner blod. På plakaten er der ravne, en bange pige og et hoved med et øje og et øre. Det gør plakaten uhyggelig.",
+            "Vi skulle lave en plakat om gyseren Fuglemanden af Sarah Engell. Jeg brugte røde blodbogstaver, ravne og en bange pige for at gøre den uhyggelig.",
         },
         {
           title: "Fuglemanden: analyse",
           pdf: "documents/fuglemanden-analyse.pdf",
           downloadName: "Fuglemanden analyse.pdf",
           description:
-            "Min analyse af Fuglemanden. Den handler om, hvad en graphic novel er, hvad der gør en gyser uhyggelig, og hvordan Fuglemanden er en stemme i Barbaras hoved.",
+            "Vi skulle analysere Fuglemanden. Jeg skriver om, hvad en graphic novel er, hvad der gør en gyser uhyggelig, og hvordan Fuglemanden er en stemme i Barbaras hoved.",
         },
       ],
     },
@@ -817,7 +817,7 @@ const PROJECTS = {
           title: "Reklamevideo for DrømmeTur",
           video: "videos/elitetransit-reklame.mp4",
           description:
-            "Det er en reklamevideo for vores app DrømmeTur. Den viser bilerne, hvordan appen virker, og hvad månedskortene koster.",
+            "Vi skulle lave en reklame for vores virksomhed. Sanin og jeg lavede en video for appen DrømmeTur, som viser bilerne, hvordan appen virker, og hvad det koster.",
         },
       ],
     },
@@ -1426,19 +1426,22 @@ if (drawer && subjectPage) {
   function buildDescription(text) {
     const wrap = document.createElement("div");
     wrap.className = "drawer-item__description";
-    // Split after . ! or ? when the next sentence starts with a capital letter (so "1.499 kr. om" stays whole)
-    const sentences = text.split(/(?<=[.!?])\s+(?=[A-ZÆØÅ"”])/);
+    // A blank line ("\n\n") always starts a new paragraph. Inside each block, split after
+    // . ! or ? when the next sentence starts with a capital letter (so "1.499 kr. om" stays whole)
     const paragraphs = [];
-    let current = "";
-    sentences.forEach((sentence) => {
-      if (current && (current + " " + sentence).length > 260) {
-        paragraphs.push(current);
-        current = sentence;
-      } else {
-        current = current ? current + " " + sentence : sentence;
-      }
+    text.split(/\n\s*\n/).forEach((block) => {
+      const sentences = block.trim().split(/(?<=[.!?])\s+(?=[A-ZÆØÅ"”])/);
+      let current = "";
+      sentences.forEach((sentence) => {
+        if (current && (current + " " + sentence).length > 260) {
+          paragraphs.push(current);
+          current = sentence;
+        } else {
+          current = current ? current + " " + sentence : sentence;
+        }
+      });
+      if (current) paragraphs.push(current);
     });
-    if (current) paragraphs.push(current);
 
     paragraphs.forEach((para, i) => {
       const p = document.createElement("p");
