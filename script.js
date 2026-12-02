@@ -1719,19 +1719,47 @@ if (drawer && subjectPage) {
     ["gf1", "gf2", "fritid"].forEach((period) => {
       const entries = allSubjectEntries().filter((e) => e.period === period);
       if (!entries.length) return;
+      const things = entries.reduce((sum, e) => sum + e.subject.items.length, 0);
+
       const section = document.createElement("section");
       section.className = "all-projects__section";
       const heading = document.createElement("h3");
       heading.className = "all-projects__heading";
       heading.innerHTML = '<span class="section__num">//</span>';
-      heading.append(PERIOD_NAMES[period], Object.assign(document.createElement("span"), {
-        className: "all-projects__count",
-        textContent: entries.length + (entries.length === 1 ? " projekt" : " projekter"),
-      }));
-      const grid = document.createElement("div");
-      grid.className = "project-files";
-      entries.forEach((e) => grid.appendChild(buildProjectCard(e.period, e.subject, e.group)));
-      section.append(heading, grid);
+      const count = document.createElement("span");
+      count.className = "all-projects__count";
+      count.textContent = plural(entries.length, "projekt", "projekter") + " · " + things + " ting";
+      heading.append(PERIOD_NAMES[period], count);
+      section.appendChild(heading);
+
+      // Every project gets a small heading with all of its things underneath
+      entries.forEach((e) => {
+        const group = document.createElement("div");
+        group.className = "all-projects__group";
+        const groupHead = document.createElement("button");
+        groupHead.type = "button";
+        groupHead.className = "all-projects__group-head";
+        groupHead.innerHTML = SUBJECT_ICON;
+        const name = document.createElement("span");
+        name.textContent = e.subject.title;
+        const n = document.createElement("span");
+        n.className = "drawer__subject-count";
+        n.textContent = e.subject.items.length;
+        groupHead.append(name, n);
+        groupHead.addEventListener("click", () => openSubjectPage(e.period, e.subject, e.group));
+
+        const grid = document.createElement("div");
+        grid.className = "project-files";
+        e.subject.items.forEach((item, i) => grid.appendChild(buildItemCard(e.period, e.subject, e.group, item, i)));
+        if (!e.subject.items.length) {
+          const empty = document.createElement("p");
+          empty.className = "drawer__empty";
+          empty.textContent = "Tom indtil videre.";
+          grid.appendChild(empty);
+        }
+        group.append(groupHead, grid);
+        section.appendChild(group);
+      });
       wrap.appendChild(section);
     });
     subjectContent.appendChild(wrap);
@@ -1740,6 +1768,93 @@ if (drawer && subjectPage) {
     subjectPage.scrollTop = 0;
     document.body.classList.add("subject-open");
     window.scrollTo(0, 0);
+  }
+
+  // One card per thing. Pictures show the picture, videos show a moving preview,
+  // and everything else shows its icon. Clicking jumps straight to that thing.
+  const previewItems = new WeakMap();
+
+  // Videos are only loaded once their card scrolls into view
+  function loadPreview(video) {
+    const item = previewItems.get(video);
+    if (!item || video.getAttribute("src")) return;
+    video.src = item.video;
+  }
+
+  const previewObserver =
+    "IntersectionObserver" in window
+      ? new IntersectionObserver(
+          (entries) =>
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              previewObserver.unobserve(entry.target);
+              loadPreview(entry.target);
+            }),
+          { rootMargin: "300px" }
+        )
+      : null;
+
+  function buildItemCard(period, subject, group, item, index) {
+    const type = itemType(item);
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "file-card";
+    card.setAttribute("aria-label", "Åbn " + itemLabel(item));
+
+    const bar = document.createElement("span");
+    bar.className = "window__bar";
+    bar.innerHTML = '<span class="window__dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+    const title = document.createElement("span");
+    title.className = "window__name file-card__name";
+    title.textContent = itemLabel(item);
+    bar.appendChild(title);
+    card.appendChild(bar);
+
+    const media = document.createElement("span");
+    media.className = "file-card__media";
+    if (type === "image") {
+      const img = document.createElement("img");
+      img.src = item.image;
+      img.alt = "";
+      img.loading = "lazy";
+      media.appendChild(img);
+    } else if (type === "video") {
+      const video = document.createElement("video");
+      video.className = "file-card__video";
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      previewItems.set(video, item);
+      // Show a frame a little way in, not the (often black) very first one
+      const showFrame = () => {
+        if (video.paused && video.currentTime === 0) video.currentTime = Math.min(1, (video.duration || 4) / 4);
+      };
+      video.addEventListener("loadedmetadata", showFrame);
+      video.addEventListener("loadeddata", showFrame);
+      card.addEventListener("pointerenter", () => {
+        loadPreview(video);
+        video.play().catch(() => {});
+      });
+      card.addEventListener("pointerleave", () => video.pause());
+      if (previewObserver) previewObserver.observe(video);
+      else loadPreview(video);
+      const badge = document.createElement("span");
+      badge.className = "file-card__play";
+      badge.innerHTML = icon('<polygon points="6 4 20 12 6 20 6 4"/>');
+      media.append(video, badge);
+    } else {
+      media.classList.add("file-card__media--icons");
+      const t = document.createElement("span");
+      t.className = "tree-file__icon";
+      t.dataset.type = type;
+      t.innerHTML = FILE_TYPES[type];
+      media.appendChild(t);
+    }
+    card.appendChild(media);
+
+    card.addEventListener("click", () => openSubjectPage(period, subject, group, index));
+    return card;
   }
 
   document.querySelectorAll("[data-open-all]").forEach((btn) => btn.addEventListener("click", openAllProjects));
