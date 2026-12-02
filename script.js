@@ -637,6 +637,7 @@ const PROJECTS = {
         {
           title: "Farvekodet analyse af artiklens opbygning",
           image: "images/projects/kongelig-affaere-annoteret.png",
+          description: "Her har jeg farvekodet artiklens dele, så man kan se, hvor fx rubrik, manchet og brødtekst er.",
           legend: [
             { term: "Rubrik", definition: "Den store, fede hovedoverskrift øverst på artiklen." },
             { term: "Byline", definition: "Infolinjen med dato, kategori og afsender." },
@@ -689,16 +690,19 @@ const PROJECTS = {
           title: "Ansøgning til greyIT",
           pdf: "documents/ansogning-greyit.pdf",
           downloadName: "Ansøgning til greyIT.pdf",
+          description:
+            "Min ansøgning om en praktikplads hos greyIT. Jeg fortæller, hvorfor jeg vil være datatekniker, og hvad jeg har lavet med kode og computere.",
         },
         {
           title: "CV 2026",
           pdf: "documents/cv-2026.pdf",
           downloadName: "CV 2026.pdf",
+          description: "Mit CV med min skole, mine sprog, hvad jeg har lavet før, og hvad jeg er god til.",
         },
         {
           title: "Video til greyIT",
           video: "videos/greyit-video.mp4",
-          description: "Videoen er lavet til greyIT.",
+          description: "En videoansøgning til greyIT, hvor jeg præsenterer mig selv.",
         },
         {
           title: "Praktik hos greyIT",
