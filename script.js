@@ -1121,6 +1121,7 @@ if (drawer && subjectPage) {
   const subjectPeriodLabel = subjectPage.querySelector("[data-subject-period]");
   const subjectTitle = subjectPage.querySelector("[data-subject-title]");
   const subjectContent = subjectPage.querySelector("[data-subject-content]");
+  const allFilter = subjectPage.querySelector("[data-all-filter]");
   let activePeriod = "gf1";
   const activeGroupId = {}; // chosen sub tab per period
   const subTabsView = drawer.querySelector("[data-subtabs]");
@@ -1756,6 +1757,7 @@ if (drawer && subjectPage) {
     subjectPage.scrollTop = 0;
     subjectPeriodLabel.textContent = "projekter/" + period + "/" + (group ? group.title.toLowerCase() + "/" : "");
     subjectTitle.textContent = subject.title;
+    allFilter.hidden = true;
     subjectContent.innerHTML = "";
     if (group && group.note) {
       subjectContent.appendChild(renderItem({ text: group.note, fullWidth: true }));
@@ -1896,7 +1898,21 @@ if (drawer && subjectPage) {
 
   // ---------- "Alle mine projekter": every folder as a card, on its own page ----------
   const ALL_HASH = "#/alle";
-  const PERIOD_NAMES = { gf1: "GF1", gf2: "GF2", fritid: "Fritid" };
+  const PERIOD_NAMES = { gf1: "GF1", gf2: "GF2", fritid: "Fritid", dansk: "Dansk" };
+  // The buttons beside the title. "Alle" leaves out Dansk, because Dansk only repeats GF1.
+  const ALL_FILTERS = [
+    { id: "alle", label: "Alle", periods: ["gf1", "gf2", "fritid"] },
+    { id: "gf1", label: "GF1", periods: ["gf1"] },
+    { id: "gf2", label: "GF2", periods: ["gf2"] },
+    { id: "fritid", label: "Fritid", periods: ["fritid"] },
+    { id: "dansk", label: "Dansk", periods: ["dansk"] },
+  ];
+  let allFilterId = "alle";
+
+  const countItems = (periods) =>
+    allSubjectEntries()
+      .filter((e) => periods.includes(e.period))
+      .reduce((sum, e) => sum + e.subject.items.length, 0);
 
   function openAllProjects() {
     if (location.hash !== ALL_HASH) {
@@ -1916,12 +1932,53 @@ if (drawer && subjectPage) {
     activeSubjectId = null;
     subjectPeriodLabel.textContent = "projekter/";
     subjectTitle.textContent = "Alle mine projekter";
+    renderAllFilter();
+    renderAllProjects();
+
+    subjectPage.hidden = false;
+    subjectPage.scrollTop = 0;
+    document.body.classList.add("subject-open");
+    window.scrollTo(0, 0);
+  }
+
+  function renderAllFilter() {
+    allFilter.innerHTML = "";
+    ALL_FILTERS.forEach((f) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "all-filter__btn" + (f.id === allFilterId ? " is-active" : "");
+      btn.setAttribute("aria-pressed", String(f.id === allFilterId));
+      btn.textContent = f.label;
+      const count = document.createElement("span");
+      count.className = "all-filter__count";
+      count.textContent = countItems(f.periods);
+      btn.appendChild(count);
+      btn.addEventListener("click", () => {
+        if (allFilterId === f.id) return;
+        allFilterId = f.id;
+        renderAllFilter();
+        renderAllProjects();
+        subjectPage.scrollTop = 0;
+        window.scrollTo(0, 0);
+      });
+      allFilter.appendChild(btn);
+    });
+    allFilter.hidden = false;
+  }
+
+  function renderAllProjects() {
     subjectContent.innerHTML = "";
+    const filter = ALL_FILTERS.find((f) => f.id === allFilterId) || ALL_FILTERS[0];
 
     const wrap = document.createElement("div");
     wrap.className = "all-projects";
-    // Dansk only repeats GF1, so it isn't listed again here
-    ["gf1", "gf2", "fritid"].forEach((period) => {
+    if (!countItems(filter.periods)) {
+      const empty = document.createElement("p");
+      empty.className = "all-projects__empty";
+      empty.textContent = "// Der er ingen projekter i " + filter.label + " endnu.";
+      wrap.appendChild(empty);
+    }
+    filter.periods.forEach((period) => {
       const entries = allSubjectEntries().filter((e) => e.period === period);
       if (!entries.length) return;
       const things = entries.reduce((sum, e) => sum + e.subject.items.length, 0);
@@ -1945,11 +2002,6 @@ if (drawer && subjectPage) {
       wrap.appendChild(section);
     });
     subjectContent.appendChild(wrap);
-
-    subjectPage.hidden = false;
-    subjectPage.scrollTop = 0;
-    document.body.classList.add("subject-open");
-    window.scrollTo(0, 0);
   }
 
   // One card per thing. Pictures show the picture, videos show a moving preview,
