@@ -1057,6 +1057,31 @@ const PROJECTS = {
             },
           ],
         },
+        {
+          id: "swaptoria",
+          title: "Swaptoria",
+          items: [
+            {
+              title: "Swaptoria",
+              image: "images/projects/swaptoria-forside.webp",
+              cta: { label: "Se Swaptoria", href: "https://claude.ai/artifact/CkHmkvbcJMtyfYQSD3gguk" },
+              description:
+                "Swaptoria er en hjemmeside, hvor man kan bytte ting fra Roblox spil som Pet Simulator 99, Blox Fruits og Adopt Me. Man lægger op, hvad man har, og skriver, hvad man gerne vil have, og så bytter man inde i spillet. Der er en byttelommeregner, anmeldelser, chat og en side om sikkerhed.\n\nDet blev aldrig til noget rigtigt, fordi det ikke var tilladt. Det var bare et projekt, hvor jeg ville se, hvordan sådan en side kunne laves.",
+            },
+            {
+              title: "Find ting at bytte",
+              image: "images/projects/swaptoria-browse.webp",
+              description:
+                "Her kan man se alle tilbud og sortere efter spil og type. Hver ting har en værdi, så man kan se, om en byttehandel er fair.",
+            },
+            {
+              title: "En ting på siden",
+              image: "images/projects/swaptoria-vare.webp",
+              description:
+                "Når man åbner en ting, kan man se den laveste pris, hvor mange tilbud der er, og hvordan værdien har ændret sig. Man kan også sætte en prisalarm.",
+            },
+          ],
+        },
       ],
     },
   ],
