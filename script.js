@@ -916,7 +916,26 @@ const PROJECTS = {
             {
               title: "Slice it!",
               image: "images/projects/roblox-slice-it.webp",
-              description: "Et Roblox spil, hvor man skærer ting over.",
+              description:
+                "Et Roblox spil, hvor man skærer mad og andre ting i stykker og tjener penge. For pengene kan man købe opgraderinger og låse ny mad, knive, skærebrætter og køkkener op.",
+            },
+            {
+              title: "Billede fra spillet",
+              image: "images/projects/roblox-slice-it-cutting.webp",
+              description:
+                "Her er jeg i gang med at skære en Sourdough Loaf. Øverst står, hvad man skærer, hvor mange stykker det skal i, og hvor præcist man skal skære.",
+            },
+            {
+              title: "Opgraderinger",
+              image: "images/projects/roblox-slice-it-upgrades.webp",
+              description:
+                "Opgraderingerne ligger som et net af sekskanter, fx Tip Jar, Quick Hands, Sharp Edge og Heavy Hands. I midten kan man rebirthe og få flere penge og shards.",
+            },
+            {
+              title: "Menuen med mad",
+              image: "images/projects/roblox-slice-it-food.webp",
+              description:
+                "I menuen kan man vælge, hvad man vil skære næste gang, og låse ny mad op som Butter Stick og Chocolate Slab. Der er også knive, skærebrætter, køkkener og lyde at samle på.",
             },
           ],
         },
