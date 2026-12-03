@@ -887,7 +887,40 @@ const PROJECTS = {
             {
               title: "Untitled Halloween Incremental",
               image: "images/projects/roblox-halloween-incremental.webp",
-              description: "Et incremental spil på Roblox med Halloween tema.",
+              description:
+                "Et incremental spil på Roblox med Halloween tema. Man går rundt på Spooky Street, banker på døre og samler slik, som man bruger på upgrades, pets og æg. Der er også events som Pumpkin King, Candy Rain og Ghost Hunt.",
+            },
+            {
+              title: "Spooky Street",
+              image: "images/projects/roblox-halloween-street.webp",
+              description:
+                "Spillet foregår på Spooky Street. Til venstre er menuerne med fx pets, shop, upgrades og rebirth, og øverst kan man se, hvornår de næste events starter.",
+            },
+            {
+              title: "Bank på døren",
+              image: "images/projects/roblox-halloween-knock.webp",
+              description: "Man går hen til husene og banker på døren for at få slik.",
+            },
+            {
+              title: "Butikken",
+              image: "images/projects/roblox-halloween-shop.webp",
+              description:
+                "I butikken kan man købe bundles med Robux eller tokens, fx Witch's Bundle med æg, golden og spins.",
+            },
+            {
+              title: "Et æg",
+              image: "images/projects/roblox-halloween-egg.webp",
+              description: "Æggene står i en slikverden med slikkepinde og candy canes. Når man åbner et, får man en pet.",
+            },
+            {
+              title: "Ægget åbner",
+              image: "images/projects/roblox-halloween-egg-open.webp",
+              description: "Ægget revner og eksploderer i farver, lige før man ser, hvilken pet man har fået.",
+            },
+            {
+              title: "Huge Candy Cat",
+              image: "images/projects/roblox-halloween-huge-cat.webp",
+              description: "Med held kan man få en sjælden pet. Huge Candy Cat får man kun 1 ud af 100 gange.",
             },
           ],
         },
