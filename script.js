@@ -1004,7 +1004,33 @@ const PROJECTS = {
       title: "Minecraft plugins",
       tab: "Minecraft",
       note: "Disse projekter er kodet af Claude Code.",
-      subjects: [],
+      subjects: [
+        {
+          id: "kitpvpcustom",
+          title: "KitPVPCustom",
+          items: [
+            {
+              title: "KitPVPCustom",
+              image: "images/projects/kitpvp-spillere.webp",
+              cta: { label: "Se serverens shop", href: "https://ttrakss.craftingstore.net" },
+              description:
+                "KitPVPCustom er min egen Minecraft server med KitPVP. Om aftenen er der i gennemsnit 50 spillere online. På billedet ses listen over spillere, og nederst står jeg som Owner.",
+            },
+            {
+              title: "Custom Weapons",
+              image: "images/projects/kitpvp-vaaben.webp",
+              description:
+                "Serveren har over 100 custom våben fordelt på 3 sider, fx sværd, økser, buer, armbrøster og stave.",
+            },
+            {
+              title: "Indtjening på Stripe",
+              image: "images/projects/kitpvp-stripe.webp",
+              description:
+                "Spillerne kan købe ting i serverens shop, og betalingerne går gennem Stripe. På 1 måned har jeg tjent 2.600 kr på serveren fra 35 betalinger.",
+            },
+          ],
+        },
+      ],
     },
     {
       id: "hjemmesider-spil",
