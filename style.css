@@ -2523,3 +2523,10 @@ body.slides-open {
 .file-card img.file-card__thumb {
   object-position: top;
 }
+
+/* Small pictures (like the Roblox game icons) keep their own size instead of being stretched blurry */
+.drawer-item img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+}

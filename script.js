@@ -879,7 +879,42 @@ const PROJECTS = {
       title: "Roblox spil",
       tab: "Roblox",
       note: "Disse projekter er kodet af Claude Code.",
-      subjects: [],
+      subjects: [
+        {
+          id: "untitled-halloween-incremental",
+          title: "Untitled Halloween Incremental",
+          items: [
+            {
+              title: "Untitled Halloween Incremental",
+              image: "images/projects/roblox-halloween-incremental.webp",
+              description: "Et incremental spil på Roblox med Halloween tema.",
+            },
+          ],
+        },
+        {
+          id: "upgrade-tree-incremental",
+          title: "Upgrade Tree Incremental",
+          items: [
+            {
+              title: "Upgrade Tree Incremental",
+              image: "images/projects/roblox-upgrade-tree.webp",
+              description:
+                "Et incremental spil på Roblox, hvor man opgraderer et træ for at komme videre. Der er 6 øer med hver sin valuta: penge, gems, krystaller, stjerner, flux og super gems. Eliksirer giver dobbelt held, fart og flere penge, og man tjener også, mens man er offline. I butikken kan man købe gamepasses som Double Flux og +10 Speed, og spillet har haft over 680 besøg.",
+            },
+          ],
+        },
+        {
+          id: "slice-it",
+          title: "Slice it!",
+          items: [
+            {
+              title: "Slice it!",
+              image: "images/projects/roblox-slice-it.webp",
+              description: "Et Roblox spil, hvor man skærer ting over.",
+            },
+          ],
+        },
+      ],
     },
     {
       id: "minecraft-plugins",
