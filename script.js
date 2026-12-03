@@ -1011,7 +1011,27 @@ const PROJECTS = {
       title: "Hjemmesider/spil",
       tab: "Web/spil",
       note: "Disse projekter er kodet af Claude Code.",
-      subjects: [],
+      subjects: [
+        {
+          id: "pocket-arcade",
+          title: "Pocket Arcade",
+          items: [
+            {
+              title: "Pocket Arcade",
+              image: "images/projects/pocket-arcade-forside.webp",
+              cta: { label: "Spil Pocket Arcade", href: "https://claude.ai/artifact/UQtpZRNHC4Q5WXq7AXzcyz" },
+              description:
+                "Pocket Arcade er en hjemmeside med over 140 spil, som virker offline på både telefon og computer. Der er klassikere som Snake, Tetris og Pong, puslespil, brætspil mod computeren, kortspil, idle spil og spil inspireret af Roblox. Man kan installere den som en app, og der er daglige quests, en profil og en shop med temaer og musik.",
+            },
+            {
+              title: "Pet Kingdom",
+              image: "images/projects/pocket-arcade-pet-kingdom.webp",
+              description:
+                "Pet Kingdom er et af de store spil i Pocket Arcade. Ens pets smadrer mønter, kister og pengeskabe, man udklækker æg og låser nye zoner op, og der er også et juleevent.",
+            },
+          ],
+        },
+      ],
     },
   ],
 };
