@@ -901,6 +901,12 @@ const PROJECTS = {
               description:
                 "Et incremental spil på Roblox, hvor man opgraderer et træ for at komme videre. Der er 6 øer med hver sin valuta: penge, gems, krystaller, stjerner, flux og super gems. Eliksirer giver dobbelt held, fart og flere penge, og man tjener også, mens man er offline. I butikken kan man købe gamepasses som Double Flux og +10 Speed, og spillet har haft over 680 besøg.",
             },
+            {
+              title: "Billede fra spillet",
+              image: "images/projects/roblox-upgrade-tree-ingame.webp",
+              description:
+                "Sådan ser spillet ud indefra. Til højre kan man se alle valutaerne, til venstre er menuerne, og i midten står leaderboards med de bedste spillere.",
+            },
           ],
         },
         {
