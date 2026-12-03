@@ -959,6 +959,12 @@ const PROJECTS = {
               description:
                 "Sådan ser spillet ud indefra. Til højre kan man se alle valutaerne, til venstre er menuerne, og i midten står leaderboards med de bedste spillere.",
             },
+            {
+              title: "Leaderboards",
+              image: "images/projects/roblox-upgrade-tree-leaderboards.webp",
+              description:
+                "I midten af spillet står 8 leaderboards over de bedste spillere på alle servere: Money Earned, Gems, Crystals, Stars, Flux, Rebirths, Playtime og Robux Spent.",
+            },
           ],
         },
         {
