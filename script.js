@@ -726,6 +726,25 @@ const PROJECTS = {
           description:
             "The Pisker er en produktidé fra innovationsforløbet: et piskeris, hvor riset kan tages af og skiftes ud med et andet, der passer til det, man skal lave. Det gør det også nemmere at gøre rent. Piskeriset kan foldes fra 3D til 2D, så det fylder mindre i køkkenet, og det har tre styrker: Neutral, Medium og Extreme. Prototypen er lavet i modellervoks, og brochuren viser, hvordan produktet kunne præsenteres for kunder.",
         },
+        {
+          title: "AI Groupmanager",
+          image: "images/projects/ai-groupmanager-forside.webp",
+          cta: { label: "Prøv AI Groupmanager", href: "https://claude.ai/artifact/469fkw2yQF3PRTjVxnQe2z" },
+          description:
+            "AI Groupmanager er en app til gruppearbejde. Man laver en gruppe, fortæller hvad man er god til, og så fordeler appen opgaverne efter evner, holder styr på deadlines og sender påmindelser. Der er en gratis version med reklamer og et abonnement til virksomheder.",
+        },
+        {
+          title: "En gruppe i AI Groupmanager",
+          image: "images/projects/ai-groupmanager-gruppe.webp",
+          description:
+            "I eksemplet arbejder fire elever på et danskprojekt om klimaet. Øverst er påmindelser, og AI forslagene viser, hvem der bør tage hvilke opgaver, så arbejdet bliver fordelt fair.",
+        },
+        {
+          title: "Overblik over opgaverne",
+          image: "images/projects/ai-groupmanager-overblik.webp",
+          description:
+            "Overblikket viser, hvilke opgaver der ikke er startet, er i gang eller er færdige. Hver opgave har et tidsbudget, og man kan bede om mere tid, hvis man ikke når det.",
+        },
       ],
     },
     {
