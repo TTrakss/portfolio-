@@ -631,13 +631,13 @@ const PROJECTS = {
       items: [
         {
           title: "Artikel om filmen Kongelig affære",
-          image: "images/projects/kongelig-affaere.jpg",
+          image: "images/projects/kongelig-affaere.webp",
           description:
             "Vi skulle skrive en nyhedsartikel om filmen Kongelig affære, som om den stod i avisen i 1772. Min artikel handler om, at dronningen har været utro med Struensee, og at kongen nu straffer dem begge.",
         },
         {
           title: "Farvekodet analyse af artiklens opbygning",
-          image: "images/projects/kongelig-affaere-annoteret.png",
+          image: "images/projects/kongelig-affaere-annoteret.webp",
           description: "Bagefter farvekodede jeg min artikel, så man kan se, hvor de forskellige dele er, fx rubrik, manchet og brødtekst.",
           legend: [
             { term: "Rubrik", definition: "Den store, fede hovedoverskrift øverst på artiklen." },
